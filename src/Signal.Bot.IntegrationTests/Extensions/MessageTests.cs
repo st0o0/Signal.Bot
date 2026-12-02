@@ -14,7 +14,7 @@ public class MessageTests : IntegrationTestBase
     public async Task SendMessage_SimpleText_ShouldReturnTimestamp()
     {
         // Arrange
-        var dateTime = DateTimeOffset.UtcNow;
+        var dateTime = new DateTimeOffset(2025, 1, 15, 10, 30, 0, TimeSpan.Zero);
         var timestamp = dateTime.ToUnixTimeMilliseconds();
 
         MockServer
@@ -186,7 +186,7 @@ public class MessageTests : IntegrationTestBase
     public async Task RemoteDelete_ShouldSucceed()
     {
         // Arrange
-        var timestamp = DateTime.UtcNow;
+        var timestamp = new DateTime(2025, 1, 15, 10, 30, 0, DateTimeKind.Utc);
         var acknowledged = new Acknowledged { Timestamp = timestamp };
         var json = JsonSerializer.Serialize(acknowledged, JsonBotAPI.Options);
 

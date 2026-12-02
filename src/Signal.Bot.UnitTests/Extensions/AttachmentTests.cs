@@ -246,7 +246,11 @@ public class AttachmentTests : BotTestBase
             await Client.GetAttachmentAsync(attachmentId, cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.NotNull(result);
+        Assert.Equal(attachmentData, result);
+        await HttpClientMock.Received(1).SendAsync(
+            Arg.Is<HttpRequestMessage>(req =>
+                req.Method == HttpMethod.Get && req.RequestUri!.ToString().EndsWith("v1/attachments/dispose-test")),
+            Arg.Any<CancellationToken>());
     }
 
     [Fact(Timeout = 5000)]

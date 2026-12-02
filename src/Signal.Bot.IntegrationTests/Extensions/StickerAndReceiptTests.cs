@@ -68,7 +68,7 @@ public class StickerAndReceiptTests : IntegrationTestBase
                 .WithStatusCode(HttpStatusCode.OK));
 
         // Act
-        await Client.SendReceiptAsync(RecipientNumber, TimeProvider.System.GetUtcNow().DateTime,
+        await Client.SendReceiptAsync(RecipientNumber, new DateTime(2025, 1, 15, 10, 30, 0, DateTimeKind.Utc),
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert

@@ -13,7 +13,7 @@ public class ReactionTests : IntegrationTestBase
     {
         // Arrange
         const string reaction = "👍";
-        var timestamp = DateTime.UtcNow;
+        var timestamp = new DateTime(2025, 1, 15, 10, 30, 0, DateTimeKind.Utc);
 
         MockServer
             .Given(Request.Create()

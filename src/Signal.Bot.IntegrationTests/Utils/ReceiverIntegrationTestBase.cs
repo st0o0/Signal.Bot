@@ -9,6 +9,7 @@ public abstract class ReceiverIntegrationTestBase : IAsyncDisposable
 {
     protected const string BotNumber = "+491701234567";
     protected const string RecipientNumber = "+491709876543";
+    private static readonly DateTime _testTimestamp = new(2025, 1, 15, 10, 30, 0, DateTimeKind.Utc);
 
     protected readonly WebSocketTestServer TestServer;
     protected readonly ISignalBotClient MockClient;
@@ -43,11 +44,11 @@ public abstract class ReceiverIntegrationTestBase : IAsyncDisposable
                 Source = RecipientNumber,
                 SourceNumber = RecipientNumber,
                 SourceId = Guid.NewGuid(),
-                Timestamp = DateTime.UtcNow,
+                Timestamp = _testTimestamp,
                 DataMessage = new DataMessage
                 {
                     Message = message,
-                    Timestamp = DateTime.UtcNow
+                    Timestamp = _testTimestamp
                 }
             }
         };
@@ -63,11 +64,11 @@ public abstract class ReceiverIntegrationTestBase : IAsyncDisposable
                 Source = RecipientNumber,
                 SourceNumber = RecipientNumber,
                 SourceId = Guid.NewGuid(),
-                Timestamp = DateTime.UtcNow,
+                Timestamp = _testTimestamp,
                 ReceiptMessage = new ReceiptMessage
                 {
                     Type = "DELIVERY",
-                    Timestamps = [DateTime.UtcNow]
+                    Timestamps = [_testTimestamp]
                 }
             }
         };
@@ -83,11 +84,11 @@ public abstract class ReceiverIntegrationTestBase : IAsyncDisposable
                 Source = RecipientNumber,
                 SourceNumber = RecipientNumber,
                 SourceId = Guid.NewGuid(),
-                Timestamp = DateTime.UtcNow,
+                Timestamp = _testTimestamp,
                 TypingMessage = new TypingMessage
                 {
                     Action = TypingAction.Started,
-                    Timestamp = DateTime.UtcNow
+                    Timestamp = _testTimestamp
                 }
             }
         };
@@ -103,10 +104,10 @@ public abstract class ReceiverIntegrationTestBase : IAsyncDisposable
                 Source = RecipientNumber,
                 SourceNumber = RecipientNumber,
                 SourceId = Guid.NewGuid(),
-                Timestamp = DateTime.UtcNow,
+                Timestamp = _testTimestamp,
                 SyncMessage = new SyncMessage
                 {
-                    ReadMessages = [new ReadMessage { Sender = string.Empty, Timestamp = DateTime.UtcNow }]
+                    ReadMessages = [new ReadMessage { Sender = string.Empty, Timestamp = _testTimestamp }]
                 }
             }
         };

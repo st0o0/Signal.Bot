@@ -20,7 +20,7 @@ public class IdentityAndContactTests : IntegrationTestBase
             {
                 Number = RecipientNumber,
                 Status = IdentityStatus.TrustedVerified,
-                Added = TimeProvider.System.GetUtcNow().DateTime
+                Added = new DateTime(2025, 1, 15, 10, 30, 0, DateTimeKind.Utc)
             }
         };
         var json = JsonSerializer.Serialize(identities, JsonBotAPI.Options);

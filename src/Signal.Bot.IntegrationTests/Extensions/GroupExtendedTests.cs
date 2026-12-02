@@ -175,7 +175,7 @@ public class GroupExtendedTests : IntegrationTestBase
     public async Task PinMessage_ShouldSucceed()
     {
         // Arrange
-        var timestamp = DateTime.UtcNow;
+        var timestamp = new DateTime(2025, 1, 15, 10, 30, 0, DateTimeKind.Utc);
         MockServer
             .Given(Request.Create()
                 .WithPath(path => path.Contains("/groups") && path.Contains(GroupId) && path.EndsWith("/pin-message"))
@@ -195,7 +195,7 @@ public class GroupExtendedTests : IntegrationTestBase
     public async Task UnpinMessage_ShouldSucceed()
     {
         // Arrange
-        var timestamp = DateTime.UtcNow;
+        var timestamp = new DateTime(2025, 1, 15, 10, 30, 0, DateTimeKind.Utc);
         MockServer
             .Given(Request.Create()
                 .WithPath(path => path.Contains("/groups") && path.Contains(GroupId) && path.EndsWith("/pin-message"))

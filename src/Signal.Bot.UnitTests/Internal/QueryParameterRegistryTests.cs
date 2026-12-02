@@ -32,7 +32,7 @@ public class QueryParameterRegistryTests
     public void AddAndGet_WithValueFactory_UsesFactory()
     {
         // Arrange & Act
-        _ = _registry.AddAndGet("date", TimeProvider.System.GetUtcNow().DateTime, dt => dt.ToString("yyyy-MM-dd"));
+        _ = _registry.AddAndGet("date", new DateTime(2025, 1, 15, 10, 30, 0, DateTimeKind.Utc), dt => dt.ToString("yyyy-MM-dd"));
 
         // Assert
         Assert.StartsWith("?date=", _registry.Build());
@@ -121,7 +121,7 @@ public class QueryParameterRegistryTests
     public void Add_WithValueFactory_UsesFactoryOutput()
     {
         // Act
-        _registry.Add("date", TimeProvider.System.GetUtcNow().DateTime, CustomFormat);
+        _registry.Add("date", new DateTime(2025, 1, 15, 10, 30, 0, DateTimeKind.Utc), CustomFormat);
 
         // Assert
         var result = _registry.Build();

@@ -102,7 +102,7 @@ public class SendMessageRequestBuilderTests
     [Fact]
     public void WithQuote_SetsQuoteInfo()
     {
-        var timestamp = DateTime.UtcNow;
+        var timestamp = new DateTime(2025, 1, 15, 10, 30, 0, DateTimeKind.Utc);
         var builder = SendMessageRequestBuilder.Create(string.Empty);
         var request = builder
             .WithQuoteAuthor("author")

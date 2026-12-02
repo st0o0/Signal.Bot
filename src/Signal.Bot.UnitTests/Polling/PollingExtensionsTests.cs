@@ -1,3 +1,4 @@
+using Signal.Bot.Polling;
 using Signal.Bot.Types;
 using Signal.Bot.UnitTests.Utils;
 
@@ -7,11 +8,19 @@ public class PollingExtensionsTests : BotTestBase
 {
     private sealed class DummyHandler : IReceivedMessageHandler
     {
+        private readonly TaskCompletionSource<Error> _errorReceived =
+            new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public Task<Error> ErrorReceived => _errorReceived.Task;
+
         public Task HandleAsync(ISignalBotClient client, ReceivedMessage message, CancellationToken cancellationToken)
             => Task.CompletedTask;
 
         public Task HandleErrorAsync(ISignalBotClient client, Error error, CancellationToken cancellationToken)
-            => Task.CompletedTask;
+        {
+            _errorReceived.TrySetResult(error);
+            return Task.CompletedTask;
+        }
     }
 
     [Fact(Timeout = 5000)]
@@ -25,19 +34,26 @@ public class PollingExtensionsTests : BotTestBase
 
         var disposable = await Client.ReceiveAsync(new DummyHandler(), cancellationToken: cts.Token);
 
-        Assert.NotNull(disposable);
+        Assert.IsType<SignalBotReceiver>(disposable);
         await disposable.DisposeAsync();
     }
 
     [Fact(Timeout = 5000)]
-    public void StartReceiving_WithHandlerAndCancelledToken_DoesNotThrow()
+    public async Task StartReceiving_WithHandlerAndCancelledToken_ReportsCancellationAsFailure()
     {
         using var ctsCanceled = new CancellationTokenSource();
         using var cts =
             CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken, ctsCanceled.Token);
 
-        ctsCanceled.Cancel();
+        await ctsCanceled.CancelAsync();
+        var handler = new DummyHandler();
 
-        Client.StartReceiving(new DummyHandler(), cancellationToken: cts.Token);
+        Client.StartReceiving(handler, cancellationToken: cts.Token);
+
+        var error = await handler.ErrorReceived.WaitAsync(
+            TimeSpan.FromSeconds(3),
+            TestContext.Current.CancellationToken);
+        Assert.Equal(FailureSource.Failed, error.Source);
+        Assert.IsAssignableFrom<OperationCanceledException>(error.Exception);
     }
 }

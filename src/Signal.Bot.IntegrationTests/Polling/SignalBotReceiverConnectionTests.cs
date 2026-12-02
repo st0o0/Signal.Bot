@@ -16,7 +16,7 @@ public class SignalBotReceiverConnectionTests : ReceiverIntegrationTestBase
             return Task.CompletedTask;
         };
 
-        await TestServer.StartAsync();
+        await TestServer.StartAsync(TestContext.Current.CancellationToken);
         var receiver = new SignalBotReceiver(MockClient);
 
         // Act
@@ -42,7 +42,7 @@ public class SignalBotReceiverConnectionTests : ReceiverIntegrationTestBase
             .Returns(Task.CompletedTask)
             .AndDoes(_ => disconnectTcs.SetResult(true));
 
-        await TestServer.StartAsync();
+        await TestServer.StartAsync(TestContext.Current.CancellationToken);
         var receiver = new SignalBotReceiver(MockClient);
         await receiver.StartReceivingAsync(MockHandler, cancellationToken: TestContext.Current.CancellationToken);
 
@@ -62,11 +62,29 @@ public class SignalBotReceiverConnectionTests : ReceiverIntegrationTestBase
     public async Task Should_Dispose_Cleanly()
     {
         // Arrange
-        await TestServer.StartAsync();
+        var connectedTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var disconnectedTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        TestServer.OnClientConnected += () =>
+        {
+            connectedTcs.TrySetResult();
+            return Task.CompletedTask;
+        };
+        TestServer.OnClientDisconnected += () =>
+        {
+            disconnectedTcs.TrySetResult();
+            return Task.CompletedTask;
+        };
+
+        await TestServer.StartAsync(TestContext.Current.CancellationToken);
         var receiver = new SignalBotReceiver(MockClient);
         await receiver.StartReceivingAsync(MockHandler, cancellationToken: TestContext.Current.CancellationToken);
+        await connectedTcs.Task.WaitAsync(TimeSpan.FromSeconds(3), TestContext.Current.CancellationToken);
 
-        // Act & Assert
+        // Act
         await receiver.DisposeAsync();
+
+        // Assert: disposing closes the socket normally, which the server observes as a disconnect
+        await disconnectedTcs.Task.WaitAsync(TimeSpan.FromSeconds(3), TestContext.Current.CancellationToken);
+        Assert.True(disconnectedTcs.Task.IsCompletedSuccessfully);
     }
 }

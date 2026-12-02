@@ -31,7 +31,7 @@ public class SignalBotReceiverFilterTests : ReceiverIntegrationTestBase
                 }
             });
 
-        await TestServer.StartAsync();
+        await TestServer.StartAsync(TestContext.Current.CancellationToken);
         var receiver = new SignalBotReceiver(MockClient);
         await receiver.StartReceivingAsync(
             MockHandler,
@@ -75,7 +75,7 @@ public class SignalBotReceiverFilterTests : ReceiverIntegrationTestBase
                 }
             });
 
-        await TestServer.StartAsync();
+        await TestServer.StartAsync(TestContext.Current.CancellationToken);
         var receiver = new SignalBotReceiver(MockClient);
         await receiver.StartReceivingAsync(
             MockHandler,
@@ -119,7 +119,7 @@ public class SignalBotReceiverFilterTests : ReceiverIntegrationTestBase
                 }
             });
 
-        await TestServer.StartAsync();
+        await TestServer.StartAsync(TestContext.Current.CancellationToken);
         var receiver = new SignalBotReceiver(MockClient);
         await receiver.StartReceivingAsync(
             MockHandler,
@@ -163,7 +163,7 @@ public class SignalBotReceiverFilterTests : ReceiverIntegrationTestBase
                 }
             });
 
-        await TestServer.StartAsync();
+        await TestServer.StartAsync(TestContext.Current.CancellationToken);
         var receiver = new SignalBotReceiver(MockClient);
         await receiver.StartReceivingAsync(
             MockHandler,
@@ -207,7 +207,7 @@ public class SignalBotReceiverFilterTests : ReceiverIntegrationTestBase
                 }
             });
 
-        await TestServer.StartAsync();
+        await TestServer.StartAsync(TestContext.Current.CancellationToken);
         var receiver = new SignalBotReceiver(MockClient);
         await receiver.StartReceivingAsync(
             MockHandler,

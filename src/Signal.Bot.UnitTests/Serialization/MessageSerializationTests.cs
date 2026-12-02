@@ -66,7 +66,7 @@ public class MessageSerializationTests
         // Arrange
         var remoteDeleteMessage = new Acknowledged
         {
-            Timestamp = TimeProvider.System.GetUtcNow().DateTime
+            Timestamp = new DateTime(2025, 1, 15, 10, 30, 0, DateTimeKind.Utc)
         };
 
         // Act

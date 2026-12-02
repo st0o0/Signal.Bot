@@ -30,7 +30,7 @@ public class SignalBotReceiverErrorTests : ReceiverIntegrationTestBase
             .Returns(Task.CompletedTask)
             .AndDoes(_ => exceptionHandledTcs.SetResult(true));
 
-        await TestServer.StartAsync();
+        await TestServer.StartAsync(TestContext.Current.CancellationToken);
         var receiver = new SignalBotReceiver(MockClient);
         await receiver.StartReceivingAsync(MockHandler, cancellationToken: TestContext.Current.CancellationToken);
 
@@ -85,7 +85,7 @@ public class SignalBotReceiverErrorTests : ReceiverIntegrationTestBase
                 Arg.Any<CancellationToken>())
             .Returns(Task.CompletedTask);
 
-        await TestServer.StartAsync();
+        await TestServer.StartAsync(TestContext.Current.CancellationToken);
         var receiver = new SignalBotReceiver(MockClient);
         await receiver.StartReceivingAsync(MockHandler, cancellationToken: TestContext.Current.CancellationToken);
 

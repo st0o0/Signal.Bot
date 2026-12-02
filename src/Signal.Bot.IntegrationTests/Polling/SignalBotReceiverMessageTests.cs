@@ -22,7 +22,7 @@ public class SignalBotReceiverMessageTests : ReceiverIntegrationTestBase
             .Returns(Task.CompletedTask)
             .AndDoes(callInfo => messageReceivedTcs.SetResult(callInfo.ArgAt<ReceivedMessage>(1)));
 
-        await TestServer.StartAsync();
+        await TestServer.StartAsync(TestContext.Current.CancellationToken);
         var receiver = new SignalBotReceiver(MockClient);
         await receiver.StartReceivingAsync(MockHandler, cancellationToken: TestContext.Current.CancellationToken);
 
@@ -53,7 +53,7 @@ public class SignalBotReceiverMessageTests : ReceiverIntegrationTestBase
             .Returns(Task.CompletedTask)
             .AndDoes(callInfo => messageReceivedTcs.SetResult(callInfo.ArgAt<ReceivedMessage>(1)));
 
-        await TestServer.StartAsync();
+        await TestServer.StartAsync(TestContext.Current.CancellationToken);
         var receiver = new SignalBotReceiver(MockClient);
         await receiver.StartReceivingAsync(MockHandler, cancellationToken: TestContext.Current.CancellationToken);
 
@@ -97,7 +97,7 @@ public class SignalBotReceiverMessageTests : ReceiverIntegrationTestBase
                 }
             });
 
-        await TestServer.StartAsync();
+        await TestServer.StartAsync(TestContext.Current.CancellationToken);
         var receiver = new SignalBotReceiver(MockClient);
         await receiver.StartReceivingAsync(MockHandler, cancellationToken: TestContext.Current.CancellationToken);
 
@@ -141,7 +141,7 @@ public class SignalBotReceiverMessageTests : ReceiverIntegrationTestBase
                 }
             });
 
-        await TestServer.StartAsync();
+        await TestServer.StartAsync(TestContext.Current.CancellationToken);
         var receiver = new SignalBotReceiver(MockClient);
         await receiver.StartReceivingAsync(MockHandler, cancellationToken: TestContext.Current.CancellationToken);
 
@@ -176,7 +176,7 @@ public class SignalBotReceiverMessageTests : ReceiverIntegrationTestBase
             .Returns(Task.CompletedTask)
             .AndDoes(callInfo => messageReceivedTcs.SetResult(callInfo.ArgAt<ReceivedMessage>(1)));
 
-        await TestServer.StartAsync();
+        await TestServer.StartAsync(TestContext.Current.CancellationToken);
         var receiver = new SignalBotReceiver(MockClient);
         await receiver.StartReceivingAsync(MockHandler, cancellationToken: TestContext.Current.CancellationToken);
 
@@ -209,7 +209,7 @@ public class SignalBotReceiverMessageTests : ReceiverIntegrationTestBase
             .Returns(Task.CompletedTask)
             .AndDoes(callInfo => messageReceivedTcs.SetResult(callInfo.ArgAt<ReceivedMessage>(1)));
 
-        await TestServer.StartAsync();
+        await TestServer.StartAsync(TestContext.Current.CancellationToken);
         var receiver = new SignalBotReceiver(MockClient);
         await receiver.StartReceivingAsync(MockHandler, cancellationToken: TestContext.Current.CancellationToken);
 
@@ -243,7 +243,7 @@ public class SignalBotReceiverMessageTests : ReceiverIntegrationTestBase
             .Returns(Task.CompletedTask)
             .AndDoes(callInfo => messageReceivedTcs.SetResult(callInfo.ArgAt<ReceivedMessage>(1)));
 
-        await TestServer.StartAsync();
+        await TestServer.StartAsync(TestContext.Current.CancellationToken);
         var receiver = new SignalBotReceiver(MockClient);
         await receiver.StartReceivingAsync(MockHandler, cancellationToken: TestContext.Current.CancellationToken);
 

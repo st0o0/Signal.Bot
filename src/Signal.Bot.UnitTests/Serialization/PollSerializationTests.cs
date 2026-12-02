@@ -37,7 +37,7 @@ public class PollSerializationTests
     public void TestClosePollRequestSerializationAndDeserialization()
     {
         // Arrange
-        var timestamp = TimeProvider.System.GetUtcNow().DateTime;
+        var timestamp = new DateTime(2025, 1, 15, 10, 30, 0, DateTimeKind.Utc);
         var closePollRequest = new ClosePollRequest("")
         {
             Timestamp = timestamp,
@@ -59,7 +59,7 @@ public class PollSerializationTests
     public void TestVotePollRequestSerializationAndDeserialization_SingleAnswer()
     {
         // Arrange
-        var timestamp = TimeProvider.System.GetUtcNow().DateTime;
+        var timestamp = new DateTime(2025, 1, 15, 10, 30, 0, DateTimeKind.Utc);
         var votePollRequest = new VotePollRequest("")
         {
             Recipient = "123456789",
@@ -87,7 +87,7 @@ public class PollSerializationTests
     public void TestVotePollRequestSerializationAndDeserialization_MultipleAnswers()
     {
         // Arrange
-        var timestamp = TimeProvider.System.GetUtcNow().DateTime;
+        var timestamp = new DateTime(2025, 1, 15, 10, 30, 0, DateTimeKind.Utc);
         var votePollRequest = new VotePollRequest("")
         {
             Recipient = "123456789",

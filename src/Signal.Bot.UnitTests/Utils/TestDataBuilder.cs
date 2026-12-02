@@ -21,7 +21,7 @@ public static class TestDataBuilder
         string message = "Test message",
         long? timestamp = null)
     {
-        timestamp ??= DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        timestamp ??= 1736937000000L; // 2025-01-15T10:30:00Z
 
         return new
         {

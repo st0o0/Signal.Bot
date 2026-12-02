@@ -10,6 +10,8 @@ public class WebSocketTestServer : IAsyncDisposable
     private readonly HttpListener _httpListener;
     private readonly CancellationTokenSource _cts;
     private Task? _listenerTask;
+    private readonly TaskCompletionSource _listenerReady = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly TaskCompletionSource _clientReady = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private System.Net.WebSockets.WebSocket? _serverWebSocket;
 
     public int Port { get; private set; }
@@ -28,44 +30,46 @@ public class WebSocketTestServer : IAsyncDisposable
         _cts = new CancellationTokenSource();
     }
 
-    public async Task StartAsync()
+    public async Task StartAsync(CancellationToken cancellationToken = default)
     {
         const int maxRetries = 10;
         for (var i = 0; i < maxRetries; i++)
         {
-            try
+            if (Port == 0 || i > 0)
             {
-                if (Port == 0 || i > 0)
-                {
-                    Port = GetAvailablePort();
-                }
-
-                _httpListener.Prefixes.Clear();
-                _httpListener.Prefixes.Add(Url);
-                _httpListener.Start();
-                _listenerTask = Task.Run(() => ListenAsync(_cts.Token));
-                await Task.Delay(100);
-                return;
+                Port = GetAvailablePort();
             }
-            catch (HttpListenerException) when (i < maxRetries - 1)
+
+            // The port can be taken between probing and binding; the last attempt lets the exception surface.
+            if (TryStartListener(rethrow: i == maxRetries - 1))
             {
-                await Task.Delay(100);
+                break;
             }
         }
 
-        if (!_httpListener.IsListening)
+        _listenerTask = Task.Run(() => ListenAsync(_cts.Token), CancellationToken.None);
+        await _listenerReady.Task.WaitAsync(TimeSpan.FromSeconds(5), cancellationToken);
+    }
+
+    private bool TryStartListener(bool rethrow)
+    {
+        try
         {
             _httpListener.Prefixes.Clear();
             _httpListener.Prefixes.Add(Url);
             _httpListener.Start();
-            _listenerTask = Task.Run(() => ListenAsync(_cts.Token));
-            await Task.Delay(100);
+            return true;
+        }
+        catch (HttpListenerException) when (!rethrow)
+        {
+            return false;
         }
     }
 
-
     private async Task ListenAsync(CancellationToken cancellationToken)
     {
+        _listenerReady.TrySetResult();
+
         while (!cancellationToken.IsCancellationRequested)
         {
             try
@@ -76,6 +80,7 @@ public class WebSocketTestServer : IAsyncDisposable
                 {
                     var wsContext = await context.AcceptWebSocketAsync(null);
                     _serverWebSocket = wsContext.WebSocket;
+                    _clientReady.TrySetResult();
 
                     if (OnClientConnected != null)
                     {
@@ -149,6 +154,7 @@ public class WebSocketTestServer : IAsyncDisposable
 
     public async Task SendMessageAsync(string message)
     {
+        await WaitForClientAsync();
         if (_serverWebSocket?.State == WebSocketState.Open)
         {
             var bytes = Encoding.UTF8.GetBytes(message);
@@ -162,6 +168,7 @@ public class WebSocketTestServer : IAsyncDisposable
 
     public async Task SendBinaryMessageAsync(byte[] data)
     {
+        await WaitForClientAsync();
         if (_serverWebSocket?.State == WebSocketState.Open)
         {
             await _serverWebSocket.SendAsync(
@@ -174,6 +181,7 @@ public class WebSocketTestServer : IAsyncDisposable
 
     public async Task DisconnectAsync()
     {
+        await WaitForClientAsync();
         if (_serverWebSocket?.State == WebSocketState.Open)
         {
             await _serverWebSocket.CloseAsync(
@@ -182,6 +190,9 @@ public class WebSocketTestServer : IAsyncDisposable
                 CancellationToken.None);
         }
     }
+
+    private Task WaitForClientAsync()
+        => _clientReady.Task.WaitAsync(TimeSpan.FromSeconds(5));
 
     private static int GetAvailablePort()
     {

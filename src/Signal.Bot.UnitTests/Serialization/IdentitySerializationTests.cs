@@ -166,7 +166,7 @@ public class IdentitySerializationTests
         // Arrange
         var original = new Identity
         {
-            Added = DateTime.UtcNow,
+            Added = new DateTime(2025, 1, 15, 10, 30, 0, DateTimeKind.Utc),
             Fingerprint = "test fingerprint",
             Number = "+1234567890",
             SafetyNumber = "123456",

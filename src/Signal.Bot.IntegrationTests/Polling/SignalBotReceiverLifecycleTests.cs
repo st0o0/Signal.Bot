@@ -36,7 +36,7 @@ public class SignalBotReceiverLifecycleTests : ReceiverIntegrationTestBase
                 return Task.CompletedTask;
             });
 
-        await TestServer.StartAsync();
+        await TestServer.StartAsync(TestContext.Current.CancellationToken);
         var receiver = new SignalBotReceiver(MockClient);
         await receiver.StartReceivingAsync(MockHandler, cancellationToken: cts.Token);
 

@@ -14,7 +14,7 @@ public class PollTests : IntegrationTestBase
     public async Task AddPoll_ShouldReturnPollResponse()
     {
         // Arrange
-        var pollResponse = new PollResponse { Timestamp = DateTime.UtcNow };
+        var pollResponse = new PollResponse { Timestamp = new DateTime(2025, 1, 15, 10, 30, 0, DateTimeKind.Utc) };
         var json = JsonSerializer.Serialize(pollResponse, JsonBotAPI.Options);
         MockServer
             .Given(Request.Create()
@@ -42,7 +42,7 @@ public class PollTests : IntegrationTestBase
     public async Task ClosePoll_ShouldSucceed()
     {
         // Arrange
-        var timestamp = DateTime.UtcNow;
+        var timestamp = new DateTime(2025, 1, 15, 10, 30, 0, DateTimeKind.Utc);
         MockServer
             .Given(Request.Create()
                 .WithPath(path => path.Contains("/polls") && !path.Contains("/vote"))
@@ -62,7 +62,7 @@ public class PollTests : IntegrationTestBase
     public async Task VotePoll_ShouldSucceed()
     {
         // Arrange
-        var timestamp = DateTime.UtcNow;
+        var timestamp = new DateTime(2025, 1, 15, 10, 30, 0, DateTimeKind.Utc);
         MockServer
             .Given(Request.Create()
                 .WithPath(path => path.Contains("/polls") && path.EndsWith("/vote"))

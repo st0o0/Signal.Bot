@@ -45,8 +45,9 @@ public class SignalBotReceiverTests
         // Act
         var receiver = new SignalBotReceiver(_mockClient);
 
-        // Assert
-        Assert.NotNull(receiver);
+        // Assert: construction has no side effects on the client
+        Assert.Empty(_mockClient.ReceivedCalls());
+        Assert.IsType<SignalBotReceiver>(receiver);
     }
 
     [Fact(Timeout = 5000)]
@@ -71,11 +72,13 @@ public class SignalBotReceiverTests
             _mockHandler,
             cancellationToken: TestContext.Current.CancellationToken);
 
-        // Assert
-        Assert.NotNull(disposable);
+        // Assert: the receiver hands itself back and started the injected websocket exactly once
+        Assert.Same(receiver, disposable);
+        await _mockWebSocket.Received(1).StartAsync(TestContext.Current.CancellationToken);
 
         // Cleanup
         await disposable.DisposeAsync();
+        await _mockWebSocket.Received(1).StopAsync(WebSocketCloseStatus.NormalClosure, "Disposed", Arg.Any<CancellationToken>());
     }
 
     [Fact(Timeout = 5000)]
@@ -113,8 +116,14 @@ public class SignalBotReceiverTests
             .HandleErrorAsync(Arg.Any<ISignalBotClient>(), Arg.Any<Error>(), Arg.Any<CancellationToken>())
             .Returns(Task.CompletedTask);
 
-        // Act & Assert
-        await receiver.StartReceivingAsync(_mockHandler, cancellationToken: cts.Token);
+        // Act
+        var disposable = await receiver.StartReceivingAsync(_mockHandler, cancellationToken: cts.Token);
+
+        // Assert: the (already cancelled) token is forwarded to the websocket start, nothing is reported as error
+        Assert.Same(receiver, disposable);
+        await _mockWebSocket.Received(1).StartAsync(cts.Token);
+        await _mockHandler.DidNotReceiveWithAnyArgs()
+            .HandleErrorAsync(default!, default!, CancellationToken.None);
     }
 
     [Fact(Timeout = 5000)]
@@ -122,23 +131,24 @@ public class SignalBotReceiverTests
     {
         // Arrange
         var receiver = new SignalBotReceiver(_mockClient, _mockWebSocket);
-        var configuredTimeout = 0;
-        var configuredCapacity = 0;
+        var configureInvocations = 0;
+        ReceiverOptionsBuilder? receivedBuilder = null;
 
         // Act
         await receiver.StartReceivingAsync(
             _mockHandler,
             options =>
             {
+                configureInvocations++;
+                receivedBuilder = options;
                 options.WithTimeout(TimeSpan.FromMilliseconds(100));
-                configuredTimeout = 100;
-                configuredCapacity = 10;
             },
             TestContext.Current.CancellationToken);
 
-        // Assert
-        Assert.Equal(100, configuredTimeout);
-        Assert.Equal(10, configuredCapacity);
+        // Assert: the configure delegate runs exactly once, with a builder, before the websocket is started
+        Assert.Equal(1, configureInvocations);
+        Assert.NotNull(receivedBuilder);
+        await _mockWebSocket.Received(1).StartAsync(TestContext.Current.CancellationToken);
     }
 
     [Fact(Timeout = 5000)]
@@ -151,9 +161,13 @@ public class SignalBotReceiverTests
             _mockHandler,
             cancellationToken: TestContext.Current.CancellationToken);
 
-        // Act - double dispose should not throw
+        // Act - double dispose is idempotent
         await receiver.DisposeAsync();
         await receiver.DisposeAsync();
+
+        // Assert: the websocket is stopped and disposed exactly once
+        await _mockWebSocket.Received(1).StopAsync(WebSocketCloseStatus.NormalClosure, "Disposed", Arg.Any<CancellationToken>());
+        await _mockWebSocket.Received(1).DisposeAsync();
     }
 
     [Fact]

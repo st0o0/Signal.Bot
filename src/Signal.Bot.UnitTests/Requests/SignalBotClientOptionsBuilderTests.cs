@@ -3,13 +3,13 @@ namespace Signal.Bot.UnitTests.Requests;
 public class SignalBotClientOptionsBuilderTests
 {
     [Fact]
-    public void Create_ReturnsEmptyBuilder()
+    public void Create_ReturnsBuilderWithoutNumberAndBaseUrl()
     {
         // Act
         var builder = SignalBotClientOptionsBuilder.Create();
 
-        // Assert
-        Assert.NotNull(builder);
+        // Assert: neither number nor base URL is preset, so building is rejected
+        Assert.Throws<ArgumentException>(builder.Build);
     }
 
     [Fact]
