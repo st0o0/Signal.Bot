@@ -1,4 +1,5 @@
-using Signal.Bot.Internal;
+using System.Net;
+using Signal.Bot.Exceptions;
 using Signal.Bot.Requests;
 using Signal.Bot.Types;
 
@@ -65,8 +66,15 @@ public static class Extensions
         CancellationToken cancellationToken = default)
     {
         var request = new GetHealthRequest();
-        var response = await client.SendAsync(request, cancellationToken: cancellationToken);
-        return response?.IsSuccessStatusCode ?? false;
+        try
+        {
+            using var response = await client.SendAsync(request, cancellationToken: cancellationToken);
+            return response.IsSuccessStatusCode;
+        }
+        catch (RequestException)
+        {
+            return false;
+        }
     }
 
     /// <summary>
@@ -88,13 +96,13 @@ public static class Extensions
     /// <param name="client">The <see cref="ISignalBotClient"/> instance.</param>
     /// <param name="trustMode">The trust mode to set (e.g., "always", "on-first-use", "never").</param>
     /// <param name="cancellationToken">A <see cref="CancellationToken"/> to observe for cancellation requests.</param>
-    /// <returns>A <see cref="TrustModeSettings"/> object containing the updated trust mode configuration.</returns>
-    public static async Task<TrustModeSettings> SetTrustModeAsync(this ISignalBotClient client,
+    /// <returns>A task that completes when the server accepted the trust mode (204 No Content).</returns>
+    public static async Task SetTrustModeAsync(this ISignalBotClient client,
         string trustMode,
         CancellationToken cancellationToken = default)
     {
         var request = new SetTrustModeRequest(client.Number) { TrustMode = trustMode };
-        return await client.SendRequestAsync(request, cancellationToken: cancellationToken);
+        await client.SendRequestAsync(request, cancellationToken: cancellationToken);
     }
 
     #endregion
@@ -112,7 +120,7 @@ public static class Extensions
     {
         var request = new GetDevicesRequest(client.Number);
         var result = await client.SendRequestAsync(request, cancellationToken: cancellationToken);
-        return result?.ToArray() ?? [];
+        return result.ToArray();
     }
 
     /// <summary>
@@ -169,19 +177,20 @@ public static class Extensions
     /// <param name="deviceName">The name to assign to the new device.</param>
     /// <param name="qrCodeVersion">The QR code version to generate. Default is 10.</param>
     /// <param name="cancellationToken">A <see cref="CancellationToken"/> to observe for cancellation requests.</param>
-    /// <returns>A string containing the QR code data or link.</returns>
-    public static async Task<string> GetQrCodeLinkAsync(this ISignalBotClient client,
+    /// <returns>The QR code as PNG image bytes.</returns>
+    public static async Task<byte[]> GetQrCodeLinkAsync(this ISignalBotClient client,
         string deviceName,
         int qrCodeVersion = 10,
         CancellationToken cancellationToken = default)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(deviceName);
         var request = new GetQrCodeLinkRequest
         {
             DeviceName = deviceName,
             QrCodeVersion = qrCodeVersion
         };
-        var response = await client.SendAsync(request, cancellationToken: cancellationToken);
-        return await response.Content.ReadAsStringAsync(cancellationToken);
+        using var response = await client.SendAsync(request, cancellationToken: cancellationToken);
+        return await response.Content.ReadAsByteArrayAsync(cancellationToken);
     }
 
     /// <summary>
@@ -195,6 +204,7 @@ public static class Extensions
         string deviceName,
         CancellationToken cancellationToken = default)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(deviceName);
         var request = new GetRawDeviceLinkRequest
         {
             DeviceName = deviceName
@@ -230,8 +240,8 @@ public static class Extensions
     /// <param name="token">The verification code received from Signal.</param>
     /// <param name="pin">Optional registration PIN if Signal account has PIN enabled.</param>
     /// <param name="cancellationToken">A <see cref="CancellationToken"/> to observe for cancellation requests.</param>
-    /// <returns>A string containing the verification result or session information.</returns>
-    public static async Task<string> VerifyNumberAsync(this ISignalBotClient client,
+    /// <returns>A task that completes when the number was verified (201 Created without a body).</returns>
+    public static async Task VerifyNumberAsync(this ISignalBotClient client,
         string token,
         string? pin = null,
         CancellationToken cancellationToken = default)
@@ -240,7 +250,7 @@ public static class Extensions
         {
             Pin = pin
         };
-        return await client.SendRequestAsync(request, cancellationToken: cancellationToken);
+        await client.SendRequestAsync(request, cancellationToken: cancellationToken);
     }
 
     /// <summary>
@@ -279,7 +289,7 @@ public static class Extensions
     {
         var request = new GetAccountsRequest();
         var result = await client.SendRequestAsync(request, cancellationToken: cancellationToken);
-        return result?.ToArray() ?? [];
+        return result.ToArray();
     }
 
     /// <summary>
@@ -393,7 +403,7 @@ public static class Extensions
     {
         var request = new GetGroupsRequest(client.Number);
         var result = await client.SendRequestAsync(request, cancellationToken: cancellationToken);
-        return result?.ToArray() ?? [];
+        return result.ToArray();
     }
 
     /// <summary>
@@ -636,13 +646,15 @@ public static class Extensions
         CancellationToken cancellationToken = default)
     {
         var request = new GetGroupAvatarRequest(client.Number, groupId);
-        var result = await client.SendAsync(request, cancellationToken: cancellationToken);
-        if (!result.IsSuccessStatusCode)
+        try
+        {
+            using var result = await client.SendAsync(request, cancellationToken: cancellationToken);
+            return await result.Content.ReadAsByteArrayAsync(cancellationToken);
+        }
+        catch (RequestException ex) when (ex.HttpStatusCode == HttpStatusCode.NotFound)
         {
             return [];
         }
-
-        return await result.Content.ReadAsByteArrayAsync(cancellationToken);
     }
 
     #endregion
@@ -750,7 +762,7 @@ public static class Extensions
     {
         var request = new GetAttachmentsRequest();
         var result = await client.SendRequestAsync(request, cancellationToken: cancellationToken);
-        return result?.ToArray() ?? [];
+        return result.ToArray();
     }
 
     /// <summary>
@@ -759,20 +771,16 @@ public static class Extensions
     /// <param name="client">The <see cref="ISignalBotClient"/> instance.</param>
     /// <param name="attachmentId">The unique identifier of the attachment to download.</param>
     /// <param name="cancellationToken">A <see cref="CancellationToken"/> to observe for cancellation requests.</param>
-    /// <returns>A byte array containing the attachment data, or an empty array if the request fails.</returns>
+    /// <returns>A byte array containing the attachment data.</returns>
     /// <exception cref="ArgumentException">Thrown when attachmentId is null or whitespace.</exception>
+    /// <exception cref="RequestException">Thrown when the request fails, for example with status 404 when the attachment does not exist.</exception>
     public static async Task<byte[]> GetAttachmentAsync(this ISignalBotClient client,
         string attachmentId,
         CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(attachmentId);
         var request = new GetAttachmentRequest(attachmentId);
-        var result = await client.SendAsync(request, cancellationToken: cancellationToken);
-        if (!result.IsSuccessStatusCode)
-        {
-            return [];
-        }
-
+        using var result = await client.SendAsync(request, cancellationToken: cancellationToken);
         return await result.Content.ReadAsByteArrayAsync(cancellationToken);
     }
 
@@ -832,7 +840,7 @@ public static class Extensions
         {
             Name = name,
             About = about,
-            Avatar = Base64String.FromBytes(avatar ?? []),
+            Avatar = avatar is null ? null : Base64String.FromBytes(avatar).ToString(),
         };
         await client.SendRequestAsync(request, cancellationToken: cancellationToken);
     }
@@ -852,7 +860,7 @@ public static class Extensions
     {
         var request = new GetIdentitiesRequest(client.Number);
         var result = await client.SendRequestAsync(request, cancellationToken: cancellationToken);
-        return result?.ToArray() ?? [];
+        return result.ToArray();
     }
 
     /// <summary>
@@ -918,8 +926,8 @@ public static class Extensions
     /// <param name="targetAuthor">The phone number of the message author.</param>
     /// <param name="timestamp">The timestamp of the message. If null, uses current UTC time.</param>
     /// <param name="cancellationToken">A <see cref="CancellationToken"/> to observe for cancellation requests.</param>
-    /// <returns>A string containing the result of the removal operation.</returns>
-    public static async Task<string> RemoveReactionAsync(this ISignalBotClient client,
+    /// <returns>A task that completes when the reaction was removed (204 No Content).</returns>
+    public static async Task RemoveReactionAsync(this ISignalBotClient client,
         string reaction,
         string recipient,
         string targetAuthor,
@@ -933,7 +941,7 @@ public static class Extensions
             TargetAuthor = targetAuthor,
             Timestamp = timestamp ?? DateTime.UtcNow
         };
-        return await client.SendRequestAsync(request, cancellationToken: cancellationToken);
+        await client.SendRequestAsync(request, cancellationToken: cancellationToken);
     }
 
     #endregion
@@ -979,11 +987,10 @@ public static class Extensions
         IEnumerable<string> numbers,
         CancellationToken cancellationToken = default)
     {
-        var registry = new QueryParameterRegistry();
-        registry.AddRange("number", numbers);
-        var request = new SearchNumbersRequest(client.Number);
-        var result = await client.SendRequestAsync(request, registry, cancellationToken);
-        return result?.ToArray() ?? [];
+        ArgumentNullException.ThrowIfNull(numbers);
+        var request = new SearchNumbersRequest(client.Number) { Numbers = [.. numbers] };
+        var result = await client.SendRequestAsync(request, cancellationToken: cancellationToken);
+        return result.ToArray();
     }
 
     #endregion
@@ -1001,7 +1008,7 @@ public static class Extensions
     {
         var request = new GetStickerPacksRequest(client.Number);
         var result = await client.SendRequestAsync(request, cancellationToken: cancellationToken);
-        return result?.ToArray() ?? [];
+        return result.ToArray();
     }
 
     /// <summary>
@@ -1040,7 +1047,7 @@ public static class Extensions
     {
         var request = new GetContactsRequest(client.Number);
         var result = await client.SendRequestAsync(request, cancellationToken: cancellationToken);
-        return result?.ToArray() ?? [];
+        return result.ToArray();
     }
 
     /// <summary>
@@ -1107,13 +1114,15 @@ public static class Extensions
         CancellationToken cancellationToken = default)
     {
         var request = new GetContactAvatarRequest(client.Number, contactUuid);
-        var result = await client.SendAsync(request, cancellationToken: cancellationToken);
-        if (!result.IsSuccessStatusCode)
+        try
+        {
+            using var result = await client.SendAsync(request, cancellationToken: cancellationToken);
+            return await result.Content.ReadAsByteArrayAsync(cancellationToken);
+        }
+        catch (RequestException ex) when (ex.HttpStatusCode == HttpStatusCode.NotFound)
         {
             return [];
         }
-
-        return await result.Content.ReadAsByteArrayAsync(cancellationToken);
     }
 
     #endregion

@@ -6,7 +6,7 @@ namespace Signal.Bot.Requests;
 /// Represents a request to update contact information including display name and disappearing message timer.
 /// </summary>
 /// <param name="Number">The phone number of the Signal account updating the contact.</param>
-public record UpdateContactRequest(string Number) : RequestBase($"v1/contacts/{Number}", HttpMethod.Put)
+public record UpdateContactRequest([property: JsonIgnore] string Number) : RequestBase($"v1/contacts/{Number}", HttpMethod.Put)
 {
     /// <summary>
     /// Gets or sets the display name to assign to this contact.

@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Signal.Bot.Serialization;
 
 namespace Signal.Bot.Requests;
 
@@ -6,12 +7,13 @@ namespace Signal.Bot.Requests;
 /// Represents a request to close a poll
 /// </summary>
 /// <param name="Number">The phone number of the Signal account which will close the poll.</param>
-public record ClosePollRequest(string Number) : RequestBase($"v1/polls/{Number}", HttpMethod.Delete)
+public record ClosePollRequest([property: JsonIgnore] string Number) : RequestBase($"v1/polls/{Number}", HttpMethod.Delete)
 {
     /// <summary>
     /// Gets or sets the timestamp of the poll to close
     /// </summary>
     [JsonPropertyName("poll_timestamp")]
+    [JsonConverter(typeof(TimestampStringConverter))]
     public DateTime Timestamp { get; set; }
 
     /// <summary>

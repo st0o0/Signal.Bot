@@ -59,16 +59,30 @@ public class TimestampConverterTests
     }
 
     [Fact]
-    public void Write_DateTime_WritesStringTimestamp()
+    public void Write_DateTime_WritesNumericTimestamp()
     {
         // Arrange
         var dateTime = new DateTime(2024, 2, 10, 0, 0, 0, DateTimeKind.Utc);
-        var expectedMilliseconds = new DateTimeOffset(dateTime).ToUnixTimeMilliseconds().ToString();
+        var expectedMilliseconds = new DateTimeOffset(dateTime).ToUnixTimeMilliseconds();
 
         // Act
         var json = JsonSerializer.Serialize(dateTime, _options);
 
         // Assert
-        Assert.Equal($"\"{expectedMilliseconds}\"", json);
+        Assert.Equal(expectedMilliseconds.ToString(), json);
+    }
+
+    [Fact]
+    public void StringConverter_Write_DateTime_WritesStringTimestamp()
+    {
+        // Arrange
+        var dateTime = new DateTime(2024, 2, 10, 0, 0, 0, DateTimeKind.Utc);
+        var options = new JsonSerializerOptions { Converters = { new TimestampStringConverter() } };
+
+        // Act
+        var json = JsonSerializer.Serialize(dateTime, options);
+
+        // Assert
+        Assert.Equal("\"1707523200000\"", json);
     }
 }

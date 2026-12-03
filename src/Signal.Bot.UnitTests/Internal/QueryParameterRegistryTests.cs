@@ -1,4 +1,3 @@
-using Signal.Bot.Internal;
 
 namespace Signal.Bot.UnitTests.Internal;
 
@@ -92,7 +91,7 @@ public class QueryParameterRegistryTests
         _registry.Add("active", true);
 
         // Assert
-        Assert.Equal("?active=True", _registry.Build());
+        Assert.Equal("?active=true", _registry.Build());
     }
 
     [Fact]
@@ -114,7 +113,7 @@ public class QueryParameterRegistryTests
         _registry.Add("c", true);
 
         // Assert
-        Assert.Equal("?a=1&b=two&c=True", _registry.Build());
+        Assert.Equal("?a=1&b=two&c=true", _registry.Build());
     }
 
     [Fact]
@@ -243,6 +242,65 @@ public class QueryParameterRegistryTests
 
         // Assert
         Assert.Equal("?test=hello", _registry.Build());
+    }
+
+    [Fact]
+    public void Add_PlusInPhoneNumber_IsPercentEncoded()
+    {
+        _registry.Add("numbers", "+491701234567");
+
+        Assert.Equal("?numbers=%2B491701234567", _registry.Build());
+    }
+
+    [Fact]
+    public void Add_NameWithReservedCharacters_IsEscaped()
+    {
+        _registry.Add("a&b=c", "x");
+
+        Assert.Equal("?a%26b%3Dc=x", _registry.Build());
+    }
+
+    [Fact]
+    public void Add_BooleanFalse_IsLowercase()
+    {
+        _registry.Add("flag", false);
+
+        Assert.Equal("?flag=false", _registry.Build());
+    }
+
+    [Fact]
+    public void Add_FractionalNumber_UsesInvariantCulture()
+    {
+        var original = System.Globalization.CultureInfo.CurrentCulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentCulture = new System.Globalization.CultureInfo("de-DE");
+
+            _registry.Add("ratio", 1.5);
+            _registry.Add("count", 1234567);
+
+            Assert.Equal("?ratio=1.5&count=1234567", _registry.Build());
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentCulture = original;
+        }
+    }
+
+    [Fact]
+    public void AddRange_RepeatsTheNameForEveryValueAndEscapesThem()
+    {
+        _registry.AddRange("numbers", ["+49170", "+49171"]);
+
+        Assert.Equal("?numbers=%2B49170&numbers=%2B49171", _registry.Build());
+    }
+
+    [Fact]
+    public void AddRange_EmptyCollection_AddsNothing()
+    {
+        _registry.AddRange("numbers", Array.Empty<string>());
+
+        Assert.Equal(string.Empty, _registry.Build());
     }
 
     [Fact]

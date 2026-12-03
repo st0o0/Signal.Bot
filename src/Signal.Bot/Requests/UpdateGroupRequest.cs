@@ -7,7 +7,7 @@ namespace Signal.Bot.Requests;
 /// </summary>
 /// <param name="Number">The phone number of the Signal account updating the group.</param>
 /// <param name="GroupId">The unique identifier of the group to update.</param>
-public record UpdateGroupRequest(string Number, string GroupId)
+public record UpdateGroupRequest([property: JsonIgnore] string Number, [property: JsonIgnore] string GroupId)
     : RequestBase($"/v1/groups/{Number}/{GroupId}", HttpMethod.Put)
 {
     /// <summary>

@@ -6,7 +6,7 @@ namespace Signal.Bot.Requests;
 /// Represents a request to add an emoji reaction to a specific message.
 /// </summary>
 /// <param name="Number">The phone number of the Signal account sending the reaction.</param>
-public record AddReactionRequest(string Number) : RequestBase($"v1/reactions/{Number}")
+public record AddReactionRequest([property: JsonIgnore] string Number) : RequestBase($"v1/reactions/{Number}")
 {
     /// <summary>
     /// Gets or sets the emoji to react with (e.g., "👍", "❤️", "😂").

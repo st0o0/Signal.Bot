@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 namespace Signal.Bot.Requests;
 
 /// <summary>
@@ -5,4 +6,4 @@ namespace Signal.Bot.Requests;
 /// </summary>
 /// <param name="Number">The phone number of the Signal account leaving the group.</param>
 /// <param name="GroupId">The unique identifier of the group to leave.</param>
-public record QuitGroupRequest(string Number, string GroupId) : RequestBase($"v1/groups/{Number}/{GroupId}/quit");
+public record QuitGroupRequest([property: JsonIgnore] string Number, [property: JsonIgnore] string GroupId) : RequestBase($"v1/groups/{Number}/{GroupId}/quit");

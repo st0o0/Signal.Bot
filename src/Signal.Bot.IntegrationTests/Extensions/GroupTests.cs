@@ -17,7 +17,7 @@ public class GroupTests : IntegrationTestBase
         var members = new[] { RecipientNumber };
         const string groupName = "Test Group";
 
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath("/v1/groups/*")
                 .UsingPost())
@@ -26,11 +26,11 @@ public class GroupTests : IntegrationTestBase
                 .WithBodyAsJson(new { id = GroupId }));
 
         // Act
-        await Client.CreateGroupAsync(x => x.WithName(groupName).WithMembers(members),
+        await _client.CreateGroupAsync(x => x.WithName(groupName).WithMembers(members),
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Single(MockServer.LogEntries);
+        Assert.Single(_mockServer.LogEntries);
     }
 
     [Fact(Timeout = 15000)]
@@ -39,9 +39,9 @@ public class GroupTests : IntegrationTestBase
         // Arrange
         const string newMember = "+491700000000";
 
-        MockServer
+        _mockServer
             .Given(Request.Create()
-                .WithPath($"/v1/groups/{BotNumber}/{GroupId}/members")
+                .WithPath(MockPath($"/v1/groups/{BotNumber}/{GroupId}/members"))
                 .UsingPost()
                 .WithBody(new JsonMatcher(new
                 {
@@ -52,11 +52,11 @@ public class GroupTests : IntegrationTestBase
                 .WithBody("{}"));
 
         // Act
-        await Client.AddGroupMemberAsync(GroupId, [newMember],
+        await _client.AddGroupMemberAsync(GroupId, [newMember],
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Single(MockServer.LogEntries);
+        Assert.Single(_mockServer.LogEntries);
     }
 
     [Fact(Timeout = 15000)]
@@ -65,9 +65,9 @@ public class GroupTests : IntegrationTestBase
         // Arrange
         const string memberToRemove = "+491700000000";
 
-        MockServer
+        _mockServer
             .Given(Request.Create()
-                .WithPath($"/v1/groups/{BotNumber}/{GroupId}/members")
+                .WithPath(MockPath($"/v1/groups/{BotNumber}/{GroupId}/members"))
                 .UsingDelete()
                 .WithBody(new JsonMatcher(new
                 {
@@ -78,18 +78,18 @@ public class GroupTests : IntegrationTestBase
                 .WithBody("{}"));
 
         // Act
-        await Client.RemoveGroupMemberAsync(GroupId, [memberToRemove],
+        await _client.RemoveGroupMemberAsync(GroupId, [memberToRemove],
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Single(MockServer.LogEntries);
+        Assert.Single(_mockServer.LogEntries);
     }
 
     [Fact(Timeout = 15000)]
     public async Task GetGroups_ShouldReturnList()
     {
         // Arrange
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath("/v1/groups/*")
                 .UsingGet())
@@ -98,19 +98,19 @@ public class GroupTests : IntegrationTestBase
                 .WithBodyAsJson(new[] { new { id = GroupId, name = "Group 1" } }));
 
         // Act
-        var result = await Client.GetGroupsAsync(cancellationToken: TestContext.Current.CancellationToken);
+        var result = await _client.GetGroupsAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Multiple(
-            () => Assert.Single(MockServer.LogEntries),
+            () => Assert.Single(_mockServer.LogEntries),
             () => Assert.Single(result));
     }
 
     [Fact(Timeout = 15000)]
-    public async Task CreateGroup_EmptyResponse_ShouldHandleGracefully()
+    public async Task CreateGroup_EmptyResponse_ThrowsRequestException()
     {
         // Arrange
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath("/v1/groups/*")
                 .UsingPost())
@@ -119,11 +119,14 @@ public class GroupTests : IntegrationTestBase
                 .WithBody(""));
 
         // Act
-        var result = await Client.CreateGroupAsync(x => x.WithName("Test").WithMembers(["+123"]),
-            cancellationToken: TestContext.Current.CancellationToken);
+        var exception = await Assert.ThrowsAsync<Signal.Bot.Exceptions.RequestException>(() =>
+            _client.CreateGroupAsync(x => x.WithName("Test").WithMembers(["+123"]),
+                cancellationToken: TestContext.Current.CancellationToken));
 
         // Assert
-        Assert.Null(result);
+        Assert.Multiple(
+            () => Assert.Equal(HttpStatusCode.Created, exception.HttpStatusCode),
+            () => Assert.Equal("Bot API answered without a response body although one was expected", exception.Message));
     }
 }
 

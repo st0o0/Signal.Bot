@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Signal.Bot.Serialization;
 
 namespace Signal.Bot.Requests;
 
@@ -6,7 +7,7 @@ namespace Signal.Bot.Requests;
 /// Represents a request to vote on a poll
 /// </summary>
 /// <param name="Number">The phone number of the Signal account to vote in the poll.</param>
-public record VotePollRequest(string Number) : RequestBase($"v1/polls/{Number}/vote", HttpMethod.Post)
+public record VotePollRequest([property: JsonIgnore] string Number) : RequestBase($"v1/polls/{Number}/vote", HttpMethod.Post)
 {
     /// <summary>
     /// Gets or sets the uuid or phone number of the poll author
@@ -18,6 +19,7 @@ public record VotePollRequest(string Number) : RequestBase($"v1/polls/{Number}/v
     /// Gets or sets the timestamp of the poll to delete
     /// </summary>
     [JsonPropertyName("poll_timestamp")]
+    [JsonConverter(typeof(TimestampStringConverter))]
     public DateTime Timestamp { get; set; }
 
     /// <summary>

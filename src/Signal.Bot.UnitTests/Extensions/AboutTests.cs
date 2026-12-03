@@ -18,11 +18,11 @@ public class AboutTests : BotTestBase
         SetupJsonResponse(json);
 
         // Act
-        var result = await Client.GetAboutAsync(cancellationToken: TestContext.Current.CancellationToken);
+        var result = await _client.GetAboutAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         Assert.NotNull(result);
-        await HttpClientMock
+        await _httpClientMock
             .Received(1)
             .SendAsync(
                 Arg.Is<HttpRequestMessage>(req =>
@@ -44,11 +44,11 @@ public class AboutTests : BotTestBase
         SetupJsonResponse(json);
 
         // Act
-        await Client.GetAboutAsync(cts.Token);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => _client.GetAboutAsync(cts.Token));
 
         // Assert
-        await HttpClientMock
+        await _httpClientMock
             .Received(1)
-            .SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+            .SendAsync(Arg.Any<HttpRequestMessage>(), cts.Token);
     }
 }

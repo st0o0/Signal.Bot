@@ -6,7 +6,7 @@ namespace Signal.Bot.Requests;
 /// Represents a request to complete a rate limit challenge when Signal requires additional verification due to excessive API usage.
 /// </summary>
 /// <param name="Number">The phone number of the Signal account completing the rate limit challenge.</param>
-public record RateLimitChallengeRequest(string Number) : RequestBase($"v1/accounts/{Number}/rate-limit-challenge")
+public record RateLimitChallengeRequest([property: JsonIgnore] string Number) : RequestBase($"v1/accounts/{Number}/rate-limit-challenge")
 {
     /// <summary>
     /// Gets or sets the solved CAPTCHA token obtained from the CAPTCHA provider.

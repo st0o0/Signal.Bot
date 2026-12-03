@@ -14,10 +14,8 @@ public class ReceiverOptionsPollingTests
         var result = options.AsQueryParameter().Build();
 
         // Assert
-        // Default: timeout=30, ignore_attachments=False, ignore_stories=False, max_messages=100, send_read_receipts=False
-        Assert.Contains("timeout=30", result);
-        Assert.Contains("ignore_attachments=False", result);
-        Assert.Contains("max_messages=100", result);
+        // Default: timeout=30, ignore_attachments=false, ignore_stories=false, max_messages=100, send_read_receipts=false
+        Assert.Equal("?timeout=30&ignore_attachments=false&ignore_stories=false&max_messages=100&send_read_receipts=false", result);
     }
 
     [Fact]
@@ -35,10 +33,7 @@ public class ReceiverOptionsPollingTests
         var result = options.AsQueryParameter().Build();
 
         // Assert
-        Assert.Contains("timeout=10", result);
-        Assert.Contains("ignore_attachments=True", result);
-        Assert.Contains("max_messages=50", result);
-        Assert.Contains("send_read_receipts=True", result);
+        Assert.Equal("?timeout=10&ignore_attachments=true&ignore_stories=false&max_messages=50&send_read_receipts=true", result);
     }
 }
 

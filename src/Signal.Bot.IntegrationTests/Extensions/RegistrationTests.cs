@@ -1,4 +1,5 @@
 using System.Net;
+using Signal.Bot.Exceptions;
 using Signal.Bot.IntegrationTests.Utils;
 using WireMock.Matchers;
 using WireMock.RequestBuilders;
@@ -14,9 +15,9 @@ public class RegistrationTests : IntegrationTestBase
         // Arrange
         const string captchaToken = "signal-hcaptcha.xxxxx.registration.yyyyy";
 
-        MockServer
+        _mockServer
             .Given(Request.Create()
-                .WithPath($"/v1/register/{BotNumber}")
+                .WithPath(MockPath($"/v1/register/{BotNumber}"))
                 .UsingPost()
                 .WithBody(new JsonMatcher(new
                 {
@@ -29,11 +30,11 @@ public class RegistrationTests : IntegrationTestBase
                 .WithBody("{}"));
 
         // Act
-        await Client.RegisterNumberAsync(captcha: captchaToken, useVoice: false,
+        await _client.RegisterNumberAsync(captcha: captchaToken, useVoice: false,
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Single(MockServer.LogEntries);
+        Assert.Single(_mockServer.LogEntries);
     }
 
     [Fact(Timeout = 5000)]
@@ -43,61 +44,63 @@ public class RegistrationTests : IntegrationTestBase
         const string verificationCode = "123456";
         const string pin = "1234";
 
-        MockServer
+        _mockServer
             .Given(Request.Create()
-                .WithPath($"/v1/register/{BotNumber}/verify/{verificationCode}")
+                .WithPath(MockPath($"/v1/register/{BotNumber}/verify/{verificationCode}"))
                 .UsingPost()
                 .WithBody(new JsonMatcher(new { pin })))
             .RespondWith(Response.Create()
-                .WithStatusCode(HttpStatusCode.Created)
-                .WithBodyAsJson(new { }));
+                .WithStatusCode(HttpStatusCode.Created));
 
         // Act
-        await Client.VerifyNumberAsync(verificationCode, pin,
+        await _client.VerifyNumberAsync(verificationCode, pin,
             cancellationToken: TestContext.Current.CancellationToken);
 
-        // Assert
-        Assert.Single(MockServer.LogEntries);
+        // Assert: the server answers 201 without a body
+        Assert.Single(_mockServer.LogEntries);
     }
 
     [Theory(Timeout = 5000)]
     [InlineData("123456")]
-    [InlineData("not-a-number")]
-    [InlineData("++491701234567")]
-    public async Task RegisterNumber_InvalidFormat_ShouldNotThrow(string invalidNumber)
+    [InlineData("not-a-captcha")]
+    public async Task RegisterNumber_InvalidCaptcha_ShouldThrowRequestException(string invalidCaptcha)
     {
         // Arrange
-        MockServer
+        _mockServer
             .Given(Request.Create()
-                .WithPath($"/v1/register/{invalidNumber}")
+                .WithPath(MockPath($"/v1/register/{BotNumber}"))
                 .UsingPost())
             .RespondWith(Response.Create()
                 .WithStatusCode(HttpStatusCode.BadRequest)
-                .WithBodyAsJson(new { error = "Invalid phone number format" }));
+                .WithBodyAsJson(new { error = "Invalid captcha" }));
 
         // Act
-        await Client.RegisterNumberAsync(invalidNumber, cancellationToken: TestContext.Current.CancellationToken);
+        var exception = await Assert.ThrowsAsync<RequestException>(() =>
+            _client.RegisterNumberAsync(invalidCaptcha, cancellationToken: TestContext.Current.CancellationToken));
 
         // Assert
-        Assert.Single(MockServer.LogEntries);
+        Assert.Multiple(
+            () => Assert.Equal(HttpStatusCode.BadRequest, exception.HttpStatusCode),
+            () => Assert.Equal("Invalid captcha", exception.Message),
+            () => Assert.Single(_mockServer.LogEntries));
     }
 
     [Fact(Timeout = 5000)]
     public async Task UnregisterDevice_ShouldSucceed()
     {
         // Arrange
-        MockServer
+        _mockServer
             .Given(Request.Create()
-                .WithPath($"/v1/unregister/{BotNumber}")
+                .WithPath(MockPath($"/v1/unregister/{BotNumber}"))
                 .UsingPost())
             .RespondWith(Response.Create()
                 .WithStatusCode(HttpStatusCode.OK));
 
         // Act
-        await Client.UnregisterDeviceAsync(cancellationToken: TestContext.Current.CancellationToken);
+        await _client.UnregisterDeviceAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Single(MockServer.LogEntries);
+        Assert.Single(_mockServer.LogEntries);
     }
 }
 

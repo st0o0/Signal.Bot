@@ -6,7 +6,7 @@ namespace Signal.Bot.Requests;
 /// Represents a request to send a read receipt, delivery receipt, or viewed receipt for a message.
 /// </summary>
 /// <param name="Number">The phone number of the Signal account sending the receipt.</param>
-public record SendReceiptsRequest(string Number) : RequestBase($"/v1/receipts/{Number}")
+public record SendReceiptsRequest([property: JsonIgnore] string Number) : RequestBase($"/v1/receipts/{Number}")
 {
     /// <summary>
     /// Gets or sets the type of receipt to send (read, viewed, etc.).

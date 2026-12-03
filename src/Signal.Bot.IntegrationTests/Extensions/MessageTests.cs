@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using Signal.Bot.Exceptions;
 using Signal.Bot.IntegrationTests.Utils;
 using Signal.Bot.Serialization;
 using Signal.Bot.Types;
@@ -17,7 +18,7 @@ public class MessageTests : IntegrationTestBase
         var dateTime = new DateTimeOffset(2025, 1, 15, 10, 30, 0, TimeSpan.Zero);
         var timestamp = dateTime.ToUnixTimeMilliseconds();
 
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath("/v2/send")
                 .UsingPost())
@@ -27,7 +28,7 @@ public class MessageTests : IntegrationTestBase
                 .WithBodyAsJson(new { timestamp }));
 
         // Act
-        var result = await Client.SendMessageAsync("Hello World!", RecipientNumber,
+        var result = await _client.SendMessageAsync("Hello World!", RecipientNumber,
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
@@ -42,10 +43,10 @@ public class MessageTests : IntegrationTestBase
     [InlineData(HttpStatusCode.Unauthorized)]
     [InlineData(HttpStatusCode.NotFound)]
     [InlineData(HttpStatusCode.TooManyRequests)]
-    public async Task SendMessage_ApiErrors_ShouldReturnNull(HttpStatusCode statusCode)
+    public async Task SendMessage_ApiErrors_ShouldThrowRequestException(HttpStatusCode statusCode)
     {
         // Arrange
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath("/v2/send")
                 .UsingPost())
@@ -54,11 +55,13 @@ public class MessageTests : IntegrationTestBase
                 .WithBodyAsJson(new { error = "Error occurred" }));
 
         // Act
-        var result = await Client.SendMessageAsync("Test", RecipientNumber,
-            cancellationToken: TestContext.Current.CancellationToken);
+        var exception = await Assert.ThrowsAsync<RequestException>(() => _client.SendMessageAsync("Test", RecipientNumber,
+            cancellationToken: TestContext.Current.CancellationToken));
 
         // Assert
-        Assert.Null(result);
+        Assert.Multiple(
+            () => Assert.Equal(statusCode, exception.HttpStatusCode),
+            () => Assert.Equal("Error occurred", exception.Message));
     }
 
     [Fact(Timeout = 5000)]
@@ -67,7 +70,7 @@ public class MessageTests : IntegrationTestBase
         // Arrange
         const string messageWithEmojis = "🎉🎊 Party! 😀😃 👍✌️";
 
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath("/v2/send")
                 .UsingPost())
@@ -76,11 +79,11 @@ public class MessageTests : IntegrationTestBase
                 .WithBodyAsJson(new { timestamp = 123456 }));
 
         // Act
-        await Client.SendMessageAsync(message: messageWithEmojis, recipient: RecipientNumber,
+        await _client.SendMessageAsync(message: messageWithEmojis, recipient: RecipientNumber,
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        var entry = Assert.Single(MockServer.LogEntries);
+        var entry = Assert.Single(_mockServer.LogEntries);
         Assert.NotNull(entry.RequestMessage);
         Assert.NotNull(entry.RequestMessage.Body);
         var request = JsonSerializer.Deserialize(entry.RequestMessage.Body, JsonBotSerializerContext.Default.SendMessageRequest);
@@ -93,7 +96,7 @@ public class MessageTests : IntegrationTestBase
         // Arrange
         const string rtlMessage = "مرحبا שלום";
 
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath("/v2/send")
                 .UsingPost())
@@ -102,11 +105,11 @@ public class MessageTests : IntegrationTestBase
                 .WithBodyAsJson(new { timestamp = 123456 }));
 
         // Act
-        await Client.SendMessageAsync(message: rtlMessage, recipient: RecipientNumber,
+        await _client.SendMessageAsync(message: rtlMessage, recipient: RecipientNumber,
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        var entry = Assert.Single(MockServer.LogEntries);
+        var entry = Assert.Single(_mockServer.LogEntries);
         Assert.NotNull(entry.RequestMessage);
         Assert.NotNull(entry.RequestMessage.Body);
         var request = JsonSerializer.Deserialize(entry.RequestMessage.Body, JsonBotSerializerContext.Default.SendMessageRequest);
@@ -119,7 +122,7 @@ public class MessageTests : IntegrationTestBase
         // Arrange
         var longMessage = new string('A', 50000);
 
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath("/v2/send")
                 .UsingPost())
@@ -128,11 +131,11 @@ public class MessageTests : IntegrationTestBase
                 .WithBodyAsJson(new { timestamp = 123456 }));
 
         // Act
-        await Client.SendMessageAsync(message: longMessage, recipient: RecipientNumber,
+        await _client.SendMessageAsync(message: longMessage, recipient: RecipientNumber,
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        var entry = Assert.Single(MockServer.LogEntries);
+        var entry = Assert.Single(_mockServer.LogEntries);
         Assert.NotNull(entry.RequestMessage);
         Assert.NotNull(entry.RequestMessage.Body);
         var request = JsonSerializer.Deserialize(entry.RequestMessage.Body, JsonBotSerializerContext.Default.SendMessageRequest);
@@ -140,12 +143,12 @@ public class MessageTests : IntegrationTestBase
     }
 
     [Fact(Timeout = 5000)]
-    public async Task SendMessage_ExtremelyLongMessage_ShouldReturnNull()
+    public async Task SendMessage_ExtremelyLongMessage_ShouldThrowRequestException()
     {
         // Arrange
         var tooLongMessage = new string('A', 100000);
 
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath("/v2/send")
                 .UsingPost())
@@ -154,18 +157,21 @@ public class MessageTests : IntegrationTestBase
                 .WithBodyAsJson(new { error = "Message too long" }));
 
         // Act
-        var result = await Client.SendMessageAsync(message: tooLongMessage, recipient: RecipientNumber,
-                cancellationToken: TestContext.Current.CancellationToken);
+        var exception = await Assert.ThrowsAsync<RequestException>(() => _client.SendMessageAsync(
+            message: tooLongMessage, recipient: RecipientNumber,
+            cancellationToken: TestContext.Current.CancellationToken));
 
         // Assert
-        Assert.Null(result);
+        Assert.Multiple(
+            () => Assert.Equal(HttpStatusCode.BadRequest, exception.HttpStatusCode),
+            () => Assert.Equal("Message too long", exception.Message));
     }
 
     [Fact(Timeout = 5000)]
-    public async Task SendMessage_RateLimited_ShouldReturnNull()
+    public async Task SendMessage_RateLimited_ShouldThrowRequestException()
     {
         // Arrange
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath("/v2/send")
                 .UsingPost())
@@ -175,11 +181,14 @@ public class MessageTests : IntegrationTestBase
                 .WithBodyAsJson(new { error = "Rate limit exceeded" }));
 
         // Act
-        var result = await Client.SendMessageAsync(message: "Rate limit test", recipient: RecipientNumber,
-                cancellationToken: TestContext.Current.CancellationToken);
+        var exception = await Assert.ThrowsAsync<RequestException>(() => _client.SendMessageAsync(
+            message: "Rate limit test", recipient: RecipientNumber,
+            cancellationToken: TestContext.Current.CancellationToken));
 
         // Assert
-        Assert.Null(result);
+        Assert.Multiple(
+            () => Assert.Equal(HttpStatusCode.TooManyRequests, exception.HttpStatusCode),
+            () => Assert.Equal("Rate limit exceeded", exception.Message));
     }
 
     [Fact(Timeout = 5000)]
@@ -190,7 +199,7 @@ public class MessageTests : IntegrationTestBase
         var acknowledged = new Acknowledged { Timestamp = timestamp };
         var json = JsonSerializer.Serialize(acknowledged, JsonBotAPI.Options);
 
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath(path => path.Contains("/remote-delete"))
                 .UsingDelete())
@@ -200,12 +209,12 @@ public class MessageTests : IntegrationTestBase
                 .WithBody(json));
 
         // Act
-        var result = await Client.RemoteDeleteAsync(RecipientNumber, timestamp, cancellationToken: TestContext.Current.CancellationToken);
+        var result = await _client.RemoteDeleteAsync(RecipientNumber, timestamp, cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Multiple(
             () => Assert.NotNull(result),
-            () => Assert.Single(MockServer.LogEntries));
+            () => Assert.Single(_mockServer.LogEntries));
     }
 }
 

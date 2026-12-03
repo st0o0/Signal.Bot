@@ -158,6 +158,7 @@ namespace Signal.Bot.Serialization;
 [JsonSerializable(typeof(List<Mention>))]
 [JsonSerializable(typeof(List<Preview>))]
 [JsonSerializable(typeof(List<ReadMessage>))]
+[JsonSerializable(typeof(List<ReceivedMessage>))]
 [JsonSerializable(typeof(List<RecipientError>))]
 [JsonSerializable(typeof(List<Search>))]
 [JsonSerializable(typeof(List<SharedContact>))]
@@ -168,4 +169,4 @@ namespace Signal.Bot.Serialization;
 [JsonSerializable(typeof(List<double>))]
 [JsonSerializable(typeof(List<string>))]
 [JsonSerializable(typeof(List<TextStyle>))]
-public partial class JsonBotSerializerContext : JsonSerializerContext;
+internal partial class JsonBotSerializerContext : JsonSerializerContext;

@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 namespace Signal.Bot.Requests;
 
 /// <summary>
@@ -5,5 +6,5 @@ namespace Signal.Bot.Requests;
 /// </summary>
 /// <param name="Number">The phone number of the Signal account.</param>
 /// <param name="DeviceId">The ID of the device to remove.</param>
-public record RemoveDeviceRequest(string Number, int DeviceId)
+public record RemoveDeviceRequest([property: JsonIgnore] string Number, [property: JsonIgnore] int DeviceId)
     : RequestBase($"v1/devices/{Number}/{DeviceId}", HttpMethod.Delete);

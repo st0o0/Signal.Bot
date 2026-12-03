@@ -6,7 +6,7 @@ namespace Signal.Bot.Requests;
 /// Represents a request to stop displaying the typing indicator, signaling that message composition has stopped.
 /// </summary>
 /// <param name="Number">The phone number of the Signal account removing the typing indicator.</param>
-public record RemoveTypingIndicatorRequest(string Number)
+public record RemoveTypingIndicatorRequest([property: JsonIgnore] string Number)
     : RequestBase($"v1/typing-indicator/{Number}", HttpMethod.Delete)
 {
     /// <summary>

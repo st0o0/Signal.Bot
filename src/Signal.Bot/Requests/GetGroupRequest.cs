@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Signal.Bot.Types;
 
 namespace Signal.Bot.Requests;
@@ -7,5 +8,5 @@ namespace Signal.Bot.Requests;
 /// </summary>
 /// <param name="Number">The phone number of the Signal account making the request.</param>
 /// <param name="GroupId">The unique identifier of the group to retrieve.</param>
-public record GetGroupRequest(string Number, string GroupId)
+public record GetGroupRequest([property: JsonIgnore] string Number, [property: JsonIgnore] string GroupId)
     : RequestBase<Group>($"v1/groups/{Number}/{GroupId}", HttpMethod.Get);

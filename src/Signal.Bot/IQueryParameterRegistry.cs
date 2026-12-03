@@ -35,4 +35,10 @@ public interface IQueryParameterRegistry
     /// Multiple values will typically be serialized as repeated query parameters (e.g., ?numbers=1&amp;numbers=2&amp;numbers=3).
     /// </remarks>
     void AddRange<T>(string valueName, IEnumerable<T> values, Func<T, string>? valueFactory = null) where T : notnull;
+
+    /// <summary>
+    /// Renders the collected parameters as a query string.
+    /// </summary>
+    /// <returns>The query string including the leading <c>?</c>, or an empty string when no parameter was added.</returns>
+    string Build();
 }

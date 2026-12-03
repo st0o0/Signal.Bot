@@ -7,7 +7,7 @@ namespace Signal.Bot.Requests;
 /// </summary>
 /// <param name="Number">The phone number of the Signal account making the request.</param>
 /// <param name="GroupId">The unique identifier of the group.</param>
-public record RemoveGroupAdminRequest(string Number, string GroupId)
+public record RemoveGroupAdminRequest([property: JsonIgnore] string Number, [property: JsonIgnore] string GroupId)
     : RequestBase($"v1/groups/{Number}/{GroupId}/admins", HttpMethod.Delete)
 {
     /// <summary>

@@ -7,7 +7,7 @@ namespace Signal.Bot.Requests;
 /// </summary>
 /// <param name="Number">The phone number of the account making the request.</param>
 /// <param name="GroupId">The ID of the group to which members will be added.</param>
-public record AddGroupMemberRequest(string Number, string GroupId)
+public record AddGroupMemberRequest([property: JsonIgnore] string Number, [property: JsonIgnore] string GroupId)
     : RequestBase($"v1/groups/{Number}/{GroupId}/members")
 {
     /// <summary>

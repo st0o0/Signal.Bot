@@ -44,7 +44,7 @@ public interface ISignalBotClient : IDisposable
     /// Sends an HTTP request to the Signal Bot API and returns the raw HTTP response.
     /// </summary>
     /// <param name="request">The request to send.</param>
-    /// <param name="queryParameters">Optional query parameters to append to the request URL.</param>
+    /// <param name="queryParameters">Optional additional query parameters, appended to the ones the request itself defines. Use <see cref="QueryParameterRegistry"/>.</param>
     /// <param name="cancellationToken">Cancellation token to cancel the operation.</param>
     /// <returns>The HTTP response message.</returns>
     Task<HttpResponseMessage> SendAsync(
@@ -56,7 +56,7 @@ public interface ISignalBotClient : IDisposable
     /// Sends a request to the Signal Bot API without expecting a response body.
     /// </summary>
     /// <param name="request">The request to send.</param>
-    /// <param name="queryParameters">Optional query parameters to append to the request URL.</param>
+    /// <param name="queryParameters">Optional additional query parameters, appended to the ones the request itself defines. Use <see cref="QueryParameterRegistry"/>.</param>
     /// <param name="cancellationToken">Cancellation token to cancel the operation.</param>
     /// <returns>A task that completes when the request is sent successfully.</returns>
     Task SendRequestAsync(
@@ -69,9 +69,9 @@ public interface ISignalBotClient : IDisposable
     /// </summary>
     /// <typeparam name="TResponse">The type to deserialize the response into.</typeparam>
     /// <param name="request">The request to send.</param>
-    /// <param name="queryParameters">Optional query parameters to append to the request URL.</param>
+    /// <param name="queryParameters">Optional additional query parameters, appended to the ones the request itself defines. Use <see cref="QueryParameterRegistry"/>.</param>
     /// <param name="cancellationToken">Cancellation token to cancel the operation.</param>
-    /// <returns>The deserialized response of type TResponse.</returns>
+    /// <returns>The deserialized response of type TResponse. A successful answer without a body is a <see cref="Exceptions.RequestException"/>; requests without a response body derive from <see cref="RequestBase"/> and use the non-generic overload.</returns>
     Task<TResponse> SendRequestAsync<TResponse>(
         IRequest<TResponse> request,
         IQueryParameterRegistry? queryParameters = null,

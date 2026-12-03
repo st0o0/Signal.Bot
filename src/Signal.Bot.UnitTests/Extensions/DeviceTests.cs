@@ -18,11 +18,11 @@ public class DeviceTests : BotTestBase
         SetupJsonResponse(json);
 
         // Act
-        var result = await Client.GetDevicesAsync(cancellationToken: TestContext.Current.CancellationToken);
+        var result = await _client.GetDevicesAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         Assert.NotNull(result);
-        await HttpClientMock
+        await _httpClientMock
             .Received(1)
             .SendAsync(
                 Arg.Is<HttpRequestMessage>(req =>
@@ -43,7 +43,7 @@ public class DeviceTests : BotTestBase
 
         SetupJsonResponse(json);
 
-        var result = await Client.GetDevicesAsync(cancellationToken: TestContext.Current.CancellationToken);
+        var result = await _client.GetDevicesAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.NotNull(result);
         Assert.Equal(3, result.Count);
@@ -57,7 +57,7 @@ public class DeviceTests : BotTestBase
 
         SetupJsonResponse(json);
 
-        var result = await Client.GetDevicesAsync(cancellationToken: TestContext.Current.CancellationToken);
+        var result = await _client.GetDevicesAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.NotNull(result);
         Assert.Empty(result);
@@ -70,10 +70,10 @@ public class DeviceTests : BotTestBase
         SetupResponse();
 
         // Act
-        await Client.AddDeviceAsync("device://uri", cancellationToken: TestContext.Current.CancellationToken);
+        await _client.AddDeviceAsync("device://uri", cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        await HttpClientMock
+        await _httpClientMock
             .Received(1)
             .SendAsync(
                 Arg.Is<HttpRequestMessage>(req =>
@@ -88,10 +88,10 @@ public class DeviceTests : BotTestBase
         SetupResponse();
 
         // Act
-        await Client.UnregisterDeviceAsync(cancellationToken: TestContext.Current.CancellationToken);
+        await _client.UnregisterDeviceAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        await HttpClientMock
+        await _httpClientMock
             .Received(1)
             .SendAsync(
                 Arg.Is<HttpRequestMessage>(req =>
@@ -102,12 +102,12 @@ public class DeviceTests : BotTestBase
     [Fact(Timeout = 5000)]
     public async Task GetQrCodeLinkAsync_CallsHttpClient()
     {
-        var json = JsonSerializer.Serialize("link", JsonBotAPI.Options);
-        SetupJsonResponse(json);
+        var png = new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new ByteArrayContent([0x89, 0x50]) };
+        _httpClientMock.SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>()).Returns(Task.FromResult(png));
 
-        _ = await Client.GetQrCodeLinkAsync("device", cancellationToken: TestContext.Current.CancellationToken);
+        _ = await _client.GetQrCodeLinkAsync("device", cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 
     [Fact(Timeout = 5000)]
@@ -115,8 +115,8 @@ public class DeviceTests : BotTestBase
     {
         SetupJsonResponse();
 
-        _ = await Client.GetRawDeviceLinkAsync("device", cancellationToken: TestContext.Current.CancellationToken);
+        _ = await _client.GetRawDeviceLinkAsync("device", cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 }

@@ -18,8 +18,20 @@ public interface IRequest
     /// <summary>
     /// Converts the request object to HTTP content for transmission to the API.
     /// </summary>
-    /// <returns>An <see cref="HttpContent"/> instance containing the serialized request body.</returns>
-    HttpContent ToHttpContent();
+    /// <returns>
+    /// An <see cref="HttpContent"/> instance containing the serialized request body, or <see langword="null"/> when the
+    /// request has no body (GET requests and requests without body properties).
+    /// </returns>
+    HttpContent? ToHttpContent();
+
+    /// <summary>
+    /// Adds the query string parameters of this request to <paramref name="registry"/>. Parameters that are not set are omitted.
+    /// The default implementation adds nothing.
+    /// </summary>
+    /// <param name="registry">The registry that collects the query parameters.</param>
+    void AddQueryParameters(IQueryParameterRegistry registry)
+    {
+    }
 }
 
 /// <inheritdoc />

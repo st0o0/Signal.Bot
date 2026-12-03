@@ -24,7 +24,7 @@ public class IdentityAndContactTests : IntegrationTestBase
             }
         };
         var json = JsonSerializer.Serialize(identities, JsonBotAPI.Options);
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath(path => path.Contains("/identities"))
                 .UsingGet())
@@ -34,7 +34,7 @@ public class IdentityAndContactTests : IntegrationTestBase
                 .WithBody(json));
 
         // Act
-        var result = await Client.GetIdentitiesAsync(cancellationToken: TestContext.Current.CancellationToken);
+        var result = await _client.GetIdentitiesAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         var item = Assert.Single(result);
@@ -56,7 +56,7 @@ public class IdentityAndContactTests : IntegrationTestBase
             }
         };
         var json = JsonSerializer.Serialize(contacts, JsonBotAPI.Options);
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath(path => path.Contains("/contacts"))
                 .UsingGet())
@@ -66,7 +66,7 @@ public class IdentityAndContactTests : IntegrationTestBase
                 .WithBody(json));
 
         // Act
-        var result = await Client.GetContactsAsync(cancellationToken: TestContext.Current.CancellationToken);
+        var result = await _client.GetContactsAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         var item = Assert.Single(result);
@@ -88,7 +88,7 @@ public class IdentityAndContactTests : IntegrationTestBase
             }
         };
         var json = JsonSerializer.Serialize(results, JsonBotAPI.Options);
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath(path => path.Contains("/search"))
                 .UsingGet())
@@ -98,7 +98,7 @@ public class IdentityAndContactTests : IntegrationTestBase
                 .WithBody(json));
 
         // Act
-        var result = await Client.SearchNumbersAsync([RecipientNumber], cancellationToken: TestContext.Current.CancellationToken);
+        var result = await _client.SearchNumbersAsync([RecipientNumber], cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         var item = Assert.Single(result);
@@ -111,17 +111,17 @@ public class IdentityAndContactTests : IntegrationTestBase
     public async Task UpdateContact_ShouldSucceed()
     {
         // Arrange
-        MockServer
+        _mockServer
             .Given(Request.Create()
-                .WithPath($"/v1/contacts/{BotNumber}")
-                .UsingPost())
+                .WithPath(MockPath($"/v1/contacts/{BotNumber}"))
+                .UsingPut())
             .RespondWith(Response.Create()
                 .WithStatusCode(HttpStatusCode.OK));
 
         // Act
-        await Client.UpdateContactAsync(RecipientNumber, name: "New Name", cancellationToken: TestContext.Current.CancellationToken);
+        await _client.UpdateContactAsync(RecipientNumber, name: "New Name", cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Single(MockServer.LogEntries);
+        Assert.Single(_mockServer.LogEntries);
     }
 }

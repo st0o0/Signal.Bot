@@ -6,7 +6,7 @@ namespace Signal.Bot.Requests;
 /// Represents a request to remove an emoji reaction from a specific message.
 /// </summary>
 /// <param name="Number">The phone number of the Signal account removing the reaction.</param>
-public record RemoveReactionRequest(string Number) : RequestBase<string>($"v1/reactions/{Number}", HttpMethod.Delete)
+public record RemoveReactionRequest([property: JsonIgnore] string Number) : RequestBase($"v1/reactions/{Number}", HttpMethod.Delete)
 {
     /// <summary>
     /// Gets or sets the emoji reaction to remove (e.g., "👍", "❤️", "😂").

@@ -52,7 +52,7 @@ internal static class Extensions
     internal static QueryParameterRegistry AsQueryParameter(this ReceiverOptions options)
     {
         var result = new QueryParameterRegistry();
-        result.Add("timeout", options.Timeout, x => x.Seconds.ToString());
+        result.Add("timeout", (int)options.Timeout.TotalSeconds);
         result.Add("ignore_attachments", options.IgnoreAttachments);
         result.Add("ignore_stories", options.IgnoreStories);
         result.Add("max_messages", options.MaxMessages);

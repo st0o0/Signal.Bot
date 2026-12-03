@@ -14,7 +14,7 @@ public class AccountTests : IntegrationTestBase
     {
         // Arrange
         var accounts = new[] { BotNumber };
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath("/v1/accounts")
                 .UsingGet())
@@ -23,7 +23,7 @@ public class AccountTests : IntegrationTestBase
                 .WithBodyAsJson(accounts));
 
         // Act
-        var result = await Client.GetAccountsAsync(cancellationToken: TestContext.Current.CancellationToken);
+        var result = await _client.GetAccountsAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Contains(BotNumber, result);
@@ -34,18 +34,18 @@ public class AccountTests : IntegrationTestBase
     {
         // Arrange
         const string pin = "1234";
-        MockServer
+        _mockServer
             .Given(Request.Create()
-                .WithPath($"/v1/accounts/{BotNumber}/pin")
+                .WithPath(MockPath($"/v1/accounts/{BotNumber}/pin"))
                 .UsingPost())
             .RespondWith(Response.Create()
                 .WithStatusCode(HttpStatusCode.OK));
 
         // Act
-        await Client.SetPinAsync(pin, cancellationToken: TestContext.Current.CancellationToken);
+        await _client.SetPinAsync(pin, cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Single(MockServer.LogEntries);
+        Assert.Single(_mockServer.LogEntries);
     }
 
     [Fact(Timeout = 5000)]
@@ -55,7 +55,7 @@ public class AccountTests : IntegrationTestBase
         const string username = "testuser";
         var expected = new SetUsername { Username = username, UsernameLink = "link" };
         var json = JsonSerializer.Serialize(expected);
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath(path => path.Contains("/username"))
                 .UsingPost())
@@ -65,7 +65,7 @@ public class AccountTests : IntegrationTestBase
                 .WithBody(json));
 
         // Act
-        var result = await Client.SetUsernameAsync(username, cancellationToken: TestContext.Current.CancellationToken);
+        var result = await _client.SetUsernameAsync(username, cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         Assert.NotNull(result);
@@ -73,23 +73,26 @@ public class AccountTests : IntegrationTestBase
     }
 
     [Fact(Timeout = 5000)]
-    public async Task GetQrCodeLink_ShouldReturnLink()
+    public async Task GetQrCodeLink_SendsQueryParametersAndReturnsPngBytes()
     {
         // Arrange
-        const string expectedLink = "tsdevice:/?uuid=123";
-        MockServer
+        byte[] expectedPng = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0xFF, 0x00];
+        _mockServer
             .Given(Request.Create()
                 .WithPath("/v1/qrcodelink")
+                .WithParam("device_name", "test device")
+                .WithParam("qrcode_version", "10")
                 .UsingGet())
             .RespondWith(Response.Create()
                 .WithStatusCode(HttpStatusCode.OK)
-                .WithBody(expectedLink));
+                .WithHeader("Content-Type", "image/png")
+                .WithBody(expectedPng));
 
         // Act
         var result =
-            await Client.GetQrCodeLinkAsync("test-device", cancellationToken: TestContext.Current.CancellationToken);
+            await _client.GetQrCodeLinkAsync("test device", cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Equal(expectedLink, result);
+        Assert.Equal(expectedPng, result);
     }
 }

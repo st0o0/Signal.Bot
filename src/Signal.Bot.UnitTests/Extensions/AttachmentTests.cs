@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Text.Json;
 using NSubstitute;
 using R3;
+using Signal.Bot.Exceptions;
 using Signal.Bot.UnitTests.Utils;
 
 namespace Signal.Bot.UnitTests.Extensions;
@@ -22,13 +23,13 @@ public class AttachmentTests : BotTestBase
         };
         responseMessage.Content.Headers.ContentType = new MediaTypeHeaderValue("image/jpeg");
 
-        HttpClientMock
+        _httpClientMock
             .SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(responseMessage));
 
         // Act
         var result =
-            await Client.GetAttachmentAsync(attachmentId, cancellationToken: TestContext.Current.CancellationToken);
+            await _client.GetAttachmentAsync(attachmentId, cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(attachmentData, result);
@@ -46,12 +47,12 @@ public class AttachmentTests : BotTestBase
             Content = new ByteArrayContent(attachmentData)
         };
 
-        HttpClientMock
+        _httpClientMock
             .SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(responseMessage));
 
         // Act
-        await using var stream = await Client.GetAttachmentStreamAsync(attachmentId,
+        await using var stream = await _client.GetAttachmentStreamAsync(attachmentId,
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
@@ -77,7 +78,7 @@ public class AttachmentTests : BotTestBase
         HttpRequestMessage? capturedRequest = null;
         var capturedToken = CancellationToken.None;
 
-        HttpClientMock
+        _httpClientMock
             .SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>())
             .Returns(callInfo =>
             {
@@ -87,7 +88,7 @@ public class AttachmentTests : BotTestBase
             });
 
         // Act
-        await Client.GetAttachmentAsync(attachmentId, cancellationToken: TestContext.Current.CancellationToken);
+        await _client.GetAttachmentAsync(attachmentId, cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Multiple(
@@ -100,13 +101,13 @@ public class AttachmentTests : BotTestBase
     {
         // Act & Assert
         await Assert.ThrowsAsync<ArgumentNullException>(() =>
-            Client.GetAttachmentAsync(null!, cancellationToken: TestContext.Current.CancellationToken));
+            _client.GetAttachmentAsync(null!, cancellationToken: TestContext.Current.CancellationToken));
 
         await Assert.ThrowsAsync<ArgumentException>(() =>
-            Client.GetAttachmentAsync("", cancellationToken: TestContext.Current.CancellationToken));
+            _client.GetAttachmentAsync("", cancellationToken: TestContext.Current.CancellationToken));
 
         await Assert.ThrowsAsync<ArgumentException>(() =>
-            Client.GetAttachmentAsync("       ", cancellationToken: TestContext.Current.CancellationToken));
+            _client.GetAttachmentAsync("       ", cancellationToken: TestContext.Current.CancellationToken));
     }
 
     [Fact(Timeout = 5000)]
@@ -120,18 +121,22 @@ public class AttachmentTests : BotTestBase
             Content = new StringContent(JsonSerializer.Serialize(new { error = "Attachment not found" }))
         };
 
-        HttpClientMock
+        _httpClientMock
             .SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(responseMessage));
 
-        Exception catchedException = null!;
-        Client.OnException.Subscribe(ex => catchedException = ex);
-        // Act 
-        await Assert.ThrowsAsync<NullReferenceException>(() =>
-            Client.GetAttachmentAsync(attachmentId, cancellationToken: TestContext.Current.CancellationToken));
+        var published = new List<Exception>();
+        using var subscription = _client.OnException.Subscribe(ex => published.Add(ex));
 
-        //Assert
-        Assert.IsType<HttpRequestException>(catchedException);
+        // Act
+        var exception = await Assert.ThrowsAsync<RequestException>(() =>
+            _client.GetAttachmentAsync(attachmentId, cancellationToken: TestContext.Current.CancellationToken));
+
+        // Assert
+        Assert.Multiple(
+            () => Assert.Equal(HttpStatusCode.NotFound, exception.HttpStatusCode),
+            () => Assert.Equal("Attachment not found", exception.Message),
+            () => Assert.Same(exception, Assert.Single(published)));
     }
 
     [Fact(Timeout = 5000)]
@@ -146,21 +151,22 @@ public class AttachmentTests : BotTestBase
             Content = new StringContent(JsonSerializer.Serialize(new Types.ErrorResponse { Message = message }))
         };
 
-        HttpClientMock
+        _httpClientMock
             .SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(responseMessage));
 
-        Exception catchedException = null!;
-        Client.OnException.Subscribe(ex => catchedException = ex);
+        var published = new List<Exception>();
+        using var subscription = _client.OnException.Subscribe(ex => published.Add(ex));
 
-        // Act 
-        await Assert.ThrowsAsync<NullReferenceException>(() =>
-            Client.GetAttachmentAsync(attachmentId, cancellationToken: TestContext.Current.CancellationToken));
+        // Act
+        var exception = await Assert.ThrowsAsync<RequestException>(() =>
+            _client.GetAttachmentAsync(attachmentId, cancellationToken: TestContext.Current.CancellationToken));
 
         // Assert
         Assert.Multiple(
-            () => Assert.IsType<HttpRequestException>(catchedException),
-            () => Assert.Equal(message, catchedException.Message));
+            () => Assert.Equal(HttpStatusCode.BadRequest, exception.HttpStatusCode),
+            () => Assert.Equal(message, exception.Message),
+            () => Assert.Same(exception, Assert.Single(published)));
     }
 
     [Fact(Timeout = 5000)]
@@ -177,13 +183,13 @@ public class AttachmentTests : BotTestBase
         };
         responseMessage.Content.Headers.ContentLength = largeData.Length;
 
-        HttpClientMock
+        _httpClientMock
             .SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(responseMessage));
 
         // Act
         var result =
-            await Client.GetAttachmentAsync(attachmentId, cancellationToken: TestContext.Current.CancellationToken);
+            await _client.GetAttachmentAsync(attachmentId, cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Multiple(
@@ -210,13 +216,13 @@ public class AttachmentTests : BotTestBase
         };
         responseMessage.Content.Headers.ContentType = new MediaTypeHeaderValue(contentType);
 
-        HttpClientMock
+        _httpClientMock
             .SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(responseMessage));
 
         // Act
         var result =
-            await Client.GetAttachmentAsync(attachmentId, cancellationToken: TestContext.Current.CancellationToken);
+            await _client.GetAttachmentAsync(attachmentId, cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Multiple(
@@ -237,17 +243,17 @@ public class AttachmentTests : BotTestBase
             Content = content
         };
 
-        HttpClientMock
+        _httpClientMock
             .SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(responseMessage));
 
         // Act
         var result =
-            await Client.GetAttachmentAsync(attachmentId, cancellationToken: TestContext.Current.CancellationToken);
+            await _client.GetAttachmentAsync(attachmentId, cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(attachmentData, result);
-        await HttpClientMock.Received(1).SendAsync(
+        await _httpClientMock.Received(1).SendAsync(
             Arg.Is<HttpRequestMessage>(req =>
                 req.Method == HttpMethod.Get && req.RequestUri!.ToString().EndsWith("v1/attachments/dispose-test")),
             Arg.Any<CancellationToken>());
@@ -257,15 +263,15 @@ public class AttachmentTests : BotTestBase
     public async Task GetAttachmentAsync_WithUuidAttachmentId_CallsHttpClient()
     {
         const string attachmentId = "550e8400-e29b-41d4-a716-446655440000";
-        HttpClientMock.SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>())
+        _httpClientMock.SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
             {
                 Content = new StringContent("data")
             }));
 
-        await Client.GetAttachmentAsync(attachmentId, cancellationToken: TestContext.Current.CancellationToken);
+        await _client.GetAttachmentAsync(attachmentId, cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(
+        await _httpClientMock.Received(1).SendAsync(
             Arg.Is<HttpRequestMessage>(req => req.RequestUri!.ToString().Contains(attachmentId)),
             Arg.Any<CancellationToken>());
     }
@@ -274,12 +280,12 @@ public class AttachmentTests : BotTestBase
     public async Task RemoveAttachmentAsync_WithComplexAttachmentId_CallsHttpClient()
     {
         const string attachmentId = "attachment_id_with_special-chars_123";
-        HttpClientMock.SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>())
+        _httpClientMock.SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)));
 
-        await Client.RemoveAttachmentAsync(attachmentId, cancellationToken: TestContext.Current.CancellationToken);
+        await _client.RemoveAttachmentAsync(attachmentId, cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 
     [Fact(Timeout = 5000)]
@@ -290,10 +296,10 @@ public class AttachmentTests : BotTestBase
         SetupResponse();
 
         // Act
-        await Client.RemoveAttachmentAsync(attachmentId, cancellationToken: TestContext.Current.CancellationToken);
+        await _client.RemoveAttachmentAsync(attachmentId, cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        await HttpClientMock
+        await _httpClientMock
             .Received(1)
             .SendAsync(
                 Arg.Is<HttpRequestMessage>(req =>
@@ -311,11 +317,11 @@ public class AttachmentTests : BotTestBase
         SetupJsonResponse(json);
 
         // Act
-        var result = await Client.GetAttachmentsAsync(cancellationToken: TestContext.Current.CancellationToken);
+        var result = await _client.GetAttachmentsAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         Assert.NotNull(result);
-        await HttpClientMock
+        await _httpClientMock
             .Received(1)
             .SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
@@ -331,7 +337,7 @@ public class AttachmentTests : BotTestBase
             0x7F, 0x80, 0xAA, 0xFE, 0xFF
         };
 
-        HttpClientMock
+        _httpClientMock
             .SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
             {
@@ -340,11 +346,11 @@ public class AttachmentTests : BotTestBase
 
         // Act
         var result =
-            await Client.GetAttachmentAsync(attachmentId, cancellationToken: TestContext.Current.CancellationToken);
+            await _client.GetAttachmentAsync(attachmentId, cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         Assert.NotNull(result);
-        await HttpClientMock
+        await _httpClientMock
             .Received(1)
             .SendAsync(
                 Arg.Is<HttpRequestMessage>(req =>

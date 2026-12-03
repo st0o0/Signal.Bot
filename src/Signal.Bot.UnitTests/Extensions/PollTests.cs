@@ -9,13 +9,13 @@ public class PollTests : BotTestBase
     public async Task AddPollAsync_WithNoArguments_CallsHttpClient()
     {
         // Arrange
-        SetupResponse();
+        SetupJsonResponse("""{"timestamp":1700000000000}""", System.Net.HttpStatusCode.Created);
 
         // Act
-        await Client.AddPollAsync(null, null, null, null, cancellationToken: TestContext.Current.CancellationToken);
+        await _client.AddPollAsync(null, null, null, null, cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        await HttpClientMock
+        await _httpClientMock
             .Received(1)
             .SendAsync(Arg.Is<HttpRequestMessage>(req =>
                     req.Method == HttpMethod.Post),
@@ -28,14 +28,14 @@ public class PollTests : BotTestBase
     public async Task AddPollAsync_WithMultipleSelections_CallsHttpClient(bool allowMultiple)
     {
         // Arrange
-        SetupResponse();
+        SetupJsonResponse("""{"timestamp":1700000000000}""", System.Net.HttpStatusCode.Created);
 
         // Act
-        await Client.AddPollAsync(allowMultiple, null, null, null,
+        await _client.AddPollAsync(allowMultiple, null, null, null,
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        await HttpClientMock
+        await _httpClientMock
             .Received(1)
             .SendAsync(Arg.Is<HttpRequestMessage>(req =>
                     req.Method == HttpMethod.Post),
@@ -46,13 +46,13 @@ public class PollTests : BotTestBase
     public async Task AddPollAsync_WithAnswers_CallsHttpClient()
     {
         // Arrange
-        SetupResponse();
+        SetupJsonResponse("""{"timestamp":1700000000000}""", System.Net.HttpStatusCode.Created);
 
         // Act
-        await Client.AddPollAsync(null, ["abc", "def", "ghi", "jkl"], null, null, cancellationToken: TestContext.Current.CancellationToken);
+        await _client.AddPollAsync(null, ["abc", "def", "ghi", "jkl"], null, null, cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        await HttpClientMock
+        await _httpClientMock
             .Received(1)
             .SendAsync(Arg.Is<HttpRequestMessage>(req =>
                     req.Method == HttpMethod.Post),
@@ -63,13 +63,13 @@ public class PollTests : BotTestBase
     public async Task AddPollAsync_WithQuestion_CallsHttpClient()
     {
         // Arrange
-        SetupResponse();
+        SetupJsonResponse("""{"timestamp":1700000000000}""", System.Net.HttpStatusCode.Created);
 
         // Act
-        await Client.AddPollAsync(null, null, "What?!", null, cancellationToken: TestContext.Current.CancellationToken);
+        await _client.AddPollAsync(null, null, "What?!", null, cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        await HttpClientMock
+        await _httpClientMock
             .Received(1)
             .SendAsync(Arg.Is<HttpRequestMessage>(req =>
                     req.Method == HttpMethod.Post),
@@ -80,13 +80,13 @@ public class PollTests : BotTestBase
     public async Task AddPollAsync_WithRecipient_CallsHttpClient()
     {
         // Arrange
-        SetupResponse();
+        SetupJsonResponse("""{"timestamp":1700000000000}""", System.Net.HttpStatusCode.Created);
 
         // Act
-        await Client.AddPollAsync(null, null, null, "123456789", cancellationToken: TestContext.Current.CancellationToken);
+        await _client.AddPollAsync(null, null, null, "123456789", cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        await HttpClientMock
+        await _httpClientMock
             .Received(1)
             .SendAsync(Arg.Is<HttpRequestMessage>(req =>
                     req.Method == HttpMethod.Post),
@@ -97,13 +97,13 @@ public class PollTests : BotTestBase
     public async Task AddPollAsync_WithFullDataset_CallsHttpClient()
     {
         // Arrange
-        SetupResponse();
+        SetupJsonResponse("""{"timestamp":1700000000000}""", System.Net.HttpStatusCode.Created);
 
         // Act
-        await Client.AddPollAsync(false, ["abc", "def", "ghi", "jkl"], "What?!", "123456789", cancellationToken: TestContext.Current.CancellationToken);
+        await _client.AddPollAsync(false, ["abc", "def", "ghi", "jkl"], "What?!", "123456789", cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        await HttpClientMock
+        await _httpClientMock
             .Received(1)
             .SendAsync(Arg.Is<HttpRequestMessage>(req =>
                     req.Method == HttpMethod.Post),
@@ -117,10 +117,10 @@ public class PollTests : BotTestBase
         SetupResponse();
 
         // Act
-        await Client.ClosePollAsync(new DateTime(2025, 1, 15, 10, 30, 0, DateTimeKind.Utc), "123456789", cancellationToken: TestContext.Current.CancellationToken);
+        await _client.ClosePollAsync(new DateTime(2025, 1, 15, 10, 30, 0, DateTimeKind.Utc), "123456789", cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        await HttpClientMock
+        await _httpClientMock
             .Received(1)
             .SendAsync(Arg.Is<HttpRequestMessage>(req =>
                     req.Method == HttpMethod.Delete),
@@ -134,10 +134,10 @@ public class PollTests : BotTestBase
         SetupResponse();
 
         // Act
-        await Client.VotePollAsync("987654321", new DateTime(2025, 1, 15, 10, 30, 0, DateTimeKind.Utc), "123456789", null, cancellationToken: TestContext.Current.CancellationToken);
+        await _client.VotePollAsync("987654321", new DateTime(2025, 1, 15, 10, 30, 0, DateTimeKind.Utc), "123456789", null, cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        await HttpClientMock
+        await _httpClientMock
             .Received(1)
             .SendAsync(Arg.Is<HttpRequestMessage>(req =>
                     req.Method == HttpMethod.Post),
@@ -151,10 +151,10 @@ public class PollTests : BotTestBase
         SetupResponse();
 
         // Act
-        await Client.VotePollAsync("987654321", new DateTime(2025, 1, 15, 10, 30, 0, DateTimeKind.Utc), "123456789", [1], cancellationToken: TestContext.Current.CancellationToken);
+        await _client.VotePollAsync("987654321", new DateTime(2025, 1, 15, 10, 30, 0, DateTimeKind.Utc), "123456789", [1], cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        await HttpClientMock
+        await _httpClientMock
             .Received(1)
             .SendAsync(Arg.Is<HttpRequestMessage>(req =>
                     req.Method == HttpMethod.Post),
@@ -168,10 +168,10 @@ public class PollTests : BotTestBase
         SetupResponse();
 
         // Act
-        await Client.VotePollAsync("987654321", new DateTime(2025, 1, 15, 10, 30, 0, DateTimeKind.Utc), "123456789", [1, 3], cancellationToken: TestContext.Current.CancellationToken);
+        await _client.VotePollAsync("987654321", new DateTime(2025, 1, 15, 10, 30, 0, DateTimeKind.Utc), "123456789", [1, 3], cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        await HttpClientMock
+        await _httpClientMock
             .Received(1)
             .SendAsync(Arg.Is<HttpRequestMessage>(req =>
                     req.Method == HttpMethod.Post),

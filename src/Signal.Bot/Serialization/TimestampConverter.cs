@@ -3,6 +3,10 @@ using System.Text.Json.Serialization;
 
 namespace Signal.Bot.Serialization;
 
+/// <summary>
+/// Reads a Unix epoch millisecond timestamp (JSON number or numeric string) and writes it as a JSON number,
+/// which is what the signal-cli-rest-api expects for its int64 timestamp fields.
+/// </summary>
 internal class TimestampConverter : JsonConverter<DateTime>
 {
     public override DateTime Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
@@ -44,6 +48,6 @@ internal class TimestampConverter : JsonConverter<DateTime>
     public override void Write(Utf8JsonWriter writer, DateTime value, JsonSerializerOptions options)
     {
         var milliseconds = new DateTimeOffset(value).ToUnixTimeMilliseconds();
-        writer.WriteStringValue(milliseconds.ToString());
+        writer.WriteNumberValue(milliseconds);
     }
 }

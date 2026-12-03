@@ -15,9 +15,9 @@ public class ReactionTests : IntegrationTestBase
         const string reaction = "👍";
         var timestamp = new DateTime(2025, 1, 15, 10, 30, 0, DateTimeKind.Utc);
 
-        MockServer
+        _mockServer
             .Given(Request.Create()
-                .WithPath("/v1/reactions")
+                .WithPath("/v1/reactions/*")
                 .UsingPost()
                 .WithBody(new JsonMatcher(new
                 {
@@ -31,11 +31,11 @@ public class ReactionTests : IntegrationTestBase
                 .WithBody("{}"));
 
         // Act
-        await Client.AddReactionAsync(reaction, RecipientNumber, RecipientNumber, timestamp,
+        await _client.AddReactionAsync(reaction, RecipientNumber, RecipientNumber, timestamp,
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Single(MockServer.LogEntries);
+        Assert.Single(_mockServer.LogEntries);
     }
 
     [Fact(Timeout = 5000)]
@@ -44,21 +44,19 @@ public class ReactionTests : IntegrationTestBase
         // Arrange
         const string reaction = "👍";
 
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath("/v1/reactions/*")
                 .UsingDelete())
             .RespondWith(Response.Create()
-                .WithStatusCode(HttpStatusCode.OK)
-                .WithBodyAsJson("ok"));
+                .WithStatusCode(HttpStatusCode.NoContent));
 
         // Act
-        var result = await Client.RemoveReactionAsync(reaction, RecipientNumber, RecipientNumber,
+        await _client.RemoveReactionAsync(reaction, RecipientNumber, RecipientNumber,
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Equal("ok", result);
-        Assert.Single(MockServer.LogEntries);
+        Assert.Single(_mockServer.LogEntries);
     }
 }
 

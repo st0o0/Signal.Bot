@@ -1,4 +1,5 @@
 using System.Net;
+using Signal.Bot.Exceptions;
 using Signal.Bot.IntegrationTests.Utils;
 using WireMock.RequestBuilders;
 using WireMock.ResponseBuilders;
@@ -8,10 +9,10 @@ namespace Signal.Bot.IntegrationTests.Serialization;
 public class JsonErrorTests : IntegrationTestBase
 {
     [Fact(Timeout = 5000)]
-    public async Task ApiReturnsInvalidJson_ShouldReturnNull()
+    public async Task ApiReturnsInvalidJson_ShouldThrowRequestException()
     {
         // Arrange
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath("/v2/send")
                 .UsingPost())
@@ -20,18 +21,21 @@ public class JsonErrorTests : IntegrationTestBase
                 .WithBody("invalid { json"));
 
         // Act
-        var result = await Client.SendMessageAsync("Test", RecipientNumber,
-                cancellationToken: TestContext.Current.CancellationToken);
+        var exception = await Assert.ThrowsAsync<RequestException>(() => _client.SendMessageAsync("Test", RecipientNumber,
+            cancellationToken: TestContext.Current.CancellationToken));
 
         // Assert
-        Assert.Null(result);
+        Assert.Multiple(
+            () => Assert.Equal(HttpStatusCode.Created, exception.HttpStatusCode),
+            () => Assert.Equal("Bot API response could not be deserialized", exception.Message),
+            () => Assert.IsAssignableFrom<System.Text.Json.JsonException>(exception.InnerException));
     }
 
     [Fact(Timeout = 5000)]
-    public async Task ApiReturnsEmptyBody_WhenExpectingJson_ShouldReturnNull()
+    public async Task ApiReturnsEmptyBody_WhenExpectingJson_ShouldThrowRequestException()
     {
         // Arrange
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath("/v2/send")
                 .UsingPost())
@@ -40,18 +44,21 @@ public class JsonErrorTests : IntegrationTestBase
                 .WithBody(""));
 
         // Act
-        var result = await Client.SendMessageAsync("Test", RecipientNumber,
-                cancellationToken: TestContext.Current.CancellationToken);
+        var exception = await Assert.ThrowsAsync<Signal.Bot.Exceptions.RequestException>(() =>
+            _client.SendMessageAsync("Test", RecipientNumber,
+                cancellationToken: TestContext.Current.CancellationToken));
 
         // Assert
-        Assert.Null(result);
+        Assert.Multiple(
+            () => Assert.Equal(HttpStatusCode.Created, exception.HttpStatusCode),
+            () => Assert.Equal("Bot API answered without a response body although one was expected", exception.Message));
     }
 
     [Fact(Timeout = 5000)]
     public async Task ApiReturnsUnexpectedJsonStructure_ShouldHandleOrThrow()
     {
         // Arrange
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath("/v2/send")
                 .UsingPost())
@@ -60,7 +67,7 @@ public class JsonErrorTests : IntegrationTestBase
                 .WithBodyAsJson(new { unexpected = "structure" }));
 
         // Act
-        var result = await Client.SendMessageAsync("Test", RecipientNumber,
+        var result = await _client.SendMessageAsync("Test", RecipientNumber,
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert

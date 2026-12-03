@@ -1,6 +1,4 @@
-using System.Text.Json;
 using NSubstitute;
-using Signal.Bot.Serialization;
 using Signal.Bot.UnitTests.Utils;
 
 namespace Signal.Bot.UnitTests.Extensions;
@@ -12,20 +10,19 @@ public class ReactionTests : BotTestBase
     {
         SetupResponse();
 
-        await Client.AddReactionAsync("👍", "+100", "+100", cancellationToken: TestContext.Current.CancellationToken);
+        await _client.AddReactionAsync("👍", "+100", "+100", cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 
     [Fact(Timeout = 5000)]
     public async Task RemoveReactionAsync_CallsHttpClient()
     {
-        var json = JsonSerializer.Serialize("ok", JsonBotAPI.Options);
-        SetupJsonResponse(json);
+        SetupResponse(System.Net.HttpStatusCode.NoContent);
 
-        _ = await Client.RemoveReactionAsync("👍", "+100", "+100", cancellationToken: TestContext.Current.CancellationToken);
+        await _client.RemoveReactionAsync("👍", "+100", "+100", cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 }
 

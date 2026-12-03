@@ -11,39 +11,39 @@ public class TypingIndicatorTests : IntegrationTestBase
     public async Task SetTypingIndicator_StartTyping_ShouldUsePut()
     {
         // Arrange
-        MockServer
+        _mockServer
             .Given(Request.Create()
-                .WithPath($"/v1/typing-indicator/{BotNumber}")
+                .WithPath(MockPath($"/v1/typing-indicator/{BotNumber}"))
                 .UsingPut())
             .RespondWith(Response.Create()
                 .WithStatusCode(HttpStatusCode.Created)
                 .WithBody("{}"));
 
         // Act
-        await Client.SetTypingIndicatorAsync(recipient: RecipientNumber, isTyping: true,
+        await _client.SetTypingIndicatorAsync(recipient: RecipientNumber, isTyping: true,
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Single(MockServer.LogEntries);
+        Assert.Single(_mockServer.LogEntries);
     }
 
     [Fact(Timeout = 5000)]
     public async Task SetTypingIndicator_StopTyping_ShouldUseDelete()
     {
         // Arrange
-        MockServer
+        _mockServer
             .Given(Request.Create()
-                .WithPath($"/v1/typing-indicator/{BotNumber}")
+                .WithPath(MockPath($"/v1/typing-indicator/{BotNumber}"))
                 .UsingDelete())
             .RespondWith(Response.Create()
                 .WithStatusCode(HttpStatusCode.NoContent));
 
         // Act
-        await Client.SetTypingIndicatorAsync(recipient: RecipientNumber, isTyping: false,
+        await _client.SetTypingIndicatorAsync(recipient: RecipientNumber, isTyping: false,
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Single(MockServer.LogEntries);
+        Assert.Single(_mockServer.LogEntries);
     }
 }
 

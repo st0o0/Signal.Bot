@@ -15,10 +15,10 @@ public class ProfileTests : IntegrationTestBase
         const string name = "Bot Name";
         const string about = "I am a bot";
 
-        MockServer
+        _mockServer
             .Given(Request.Create()
-                .WithPath($"/v1/profiles/{BotNumber}")
-                .UsingPost()
+                .WithPath(MockPath($"/v1/profiles/{BotNumber}"))
+                .UsingPut()
                 .WithBody(new JsonMatcher(new
                 {
                     name,
@@ -29,11 +29,11 @@ public class ProfileTests : IntegrationTestBase
                 .WithBody("{}"));
 
         // Act
-        await Client.UpdateProfileAsync(name: name, about: about,
+        await _client.UpdateProfileAsync(name: name, about: about,
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Single(MockServer.LogEntries);
+        Assert.Single(_mockServer.LogEntries);
     }
 
     [Fact(Timeout = 5000)]
@@ -42,20 +42,20 @@ public class ProfileTests : IntegrationTestBase
         // Arrange
         var avatar = new byte[] { 0x01, 0x02, 0x03 };
 
-        MockServer
+        _mockServer
             .Given(Request.Create()
-                .WithPath($"/v1/profiles/{BotNumber}")
-                .UsingPost())
+                .WithPath(MockPath($"/v1/profiles/{BotNumber}"))
+                .UsingPut())
             .RespondWith(Response.Create()
                 .WithStatusCode(HttpStatusCode.OK)
                 .WithBody("{}"));
 
         // Act
-        await Client.UpdateProfileAsync(avatar: avatar,
+        await _client.UpdateProfileAsync(avatar: avatar,
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Single(MockServer.LogEntries);
+        Assert.Single(_mockServer.LogEntries);
     }
 }
 

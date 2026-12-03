@@ -6,7 +6,7 @@ namespace Signal.Bot.Requests;
 /// Represents a request to update the account privacy and discoverability settings.
 /// </summary>
 /// <param name="Number">The phone number of the Signal account whose settings are being updated.</param>
-public record UpdateAccountSettingsRequest(string Number)
+public record UpdateAccountSettingsRequest([property: JsonIgnore] string Number)
     : RequestBase($"v1/accounts/{Number}/settings", HttpMethod.Put)
 {
     /// <summary>

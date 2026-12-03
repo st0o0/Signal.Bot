@@ -1,6 +1,5 @@
-using System.Text.Json;
+using System.Net;
 using NSubstitute;
-using Signal.Bot.Serialization;
 using Signal.Bot.UnitTests.Utils;
 
 namespace Signal.Bot.UnitTests.Extensions;
@@ -8,17 +7,18 @@ namespace Signal.Bot.UnitTests.Extensions;
 public class VerifyNumberTests : BotTestBase
 {
     [Fact(Timeout = 5000)]
-    public async Task VerifyNumberAsync_ValidToken_ReturnsVerificationResult()
+    public async Task VerifyNumberAsync_ValidToken_PostsToVerifyRoute()
     {
         const string token = "verification-token";
-        const string expectedResult = "verified-token";
-        var json = JsonSerializer.Serialize(expectedResult, JsonBotAPI.Options);
+        SetupResponse(HttpStatusCode.Created);
 
-        SetupJsonResponse(json);
+        await _client.VerifyNumberAsync(token, cancellationToken: TestContext.Current.CancellationToken);
 
-        var result = await Client.VerifyNumberAsync(token, cancellationToken: TestContext.Current.CancellationToken);
-
-        Assert.Equal("verified-token", result);
+        await _httpClientMock.Received(1).SendAsync(
+            Arg.Is<HttpRequestMessage>(req =>
+                req.Method == HttpMethod.Post
+                && req.RequestUri!.ToString() == "v1/register/+1234567890/verify/verification-token"),
+            Arg.Any<CancellationToken>());
     }
 
     [Fact(Timeout = 5000)]
@@ -28,8 +28,8 @@ public class VerifyNumberTests : BotTestBase
         const string pin = "123456";
         SetupResponse();
 
-        await Client.VerifyNumberAsync(token, pin, cancellationToken: TestContext.Current.CancellationToken);
+        await _client.VerifyNumberAsync(token, pin, cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 }

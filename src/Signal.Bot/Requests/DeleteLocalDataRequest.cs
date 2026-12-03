@@ -6,7 +6,7 @@ namespace Signal.Bot.Requests;
 /// Represents a request to delete all local data for a Signal account.
 /// </summary>
 /// <param name="Number">The phone number of the Signal account.</param>
-public record DeleteLocalDataRequest(string Number)
+public record DeleteLocalDataRequest([property: JsonIgnore] string Number)
     : RequestBase($"v1/devices/{Number}/local-data", HttpMethod.Delete)
 {
     /// <summary>

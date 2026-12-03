@@ -3,6 +3,7 @@ using System.Text.Json;
 using Signal.Bot.IntegrationTests.Utils;
 using Signal.Bot.Serialization;
 using Signal.Bot.Types;
+using WireMock.Matchers;
 using WireMock.RequestBuilders;
 using WireMock.ResponseBuilders;
 
@@ -14,7 +15,7 @@ public class HealthAndTrustTests : IntegrationTestBase
     public async Task IsHealthy_WhenApiReturns200_ShouldReturnTrue()
     {
         // Arrange
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath("/v1/health")
                 .UsingGet())
@@ -22,7 +23,7 @@ public class HealthAndTrustTests : IntegrationTestBase
                 .WithStatusCode(HttpStatusCode.OK));
 
         // Act
-        var result = await Client.IsHealthyAsync(cancellationToken: TestContext.Current.CancellationToken);
+        var result = await _client.IsHealthyAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         Assert.True(result);
@@ -32,7 +33,7 @@ public class HealthAndTrustTests : IntegrationTestBase
     public async Task IsHealthy_WhenApiReturns500_ShouldReturnFalse()
     {
         // Arrange
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath("/v1/health")
                 .UsingGet())
@@ -40,7 +41,7 @@ public class HealthAndTrustTests : IntegrationTestBase
                 .WithStatusCode(HttpStatusCode.InternalServerError));
 
         // Act
-        var result = await Client.IsHealthyAsync(cancellationToken: TestContext.Current.CancellationToken);
+        var result = await _client.IsHealthyAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         Assert.False(result);
@@ -50,7 +51,7 @@ public class HealthAndTrustTests : IntegrationTestBase
     public async Task IsHealthy_WhenNoServerConfigured_ShouldReturnFalse()
     {
         // Act - no mock configured, so the request gets a default non-match response
-        var result = await Client.IsHealthyAsync(cancellationToken: TestContext.Current.CancellationToken);
+        var result = await _client.IsHealthyAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         Assert.False(result);
@@ -62,7 +63,7 @@ public class HealthAndTrustTests : IntegrationTestBase
         // Arrange
         var settings = new TrustModeSettings { TrustMode = "always" };
         var json = JsonSerializer.Serialize(settings, JsonBotAPI.Options);
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath(path => path.Contains("/configuration") && path.Contains("/settings"))
                 .UsingGet())
@@ -72,7 +73,7 @@ public class HealthAndTrustTests : IntegrationTestBase
                 .WithBody(json));
 
         // Act
-        var result = await Client.GetTrustModeAsync(cancellationToken: TestContext.Current.CancellationToken);
+        var result = await _client.GetTrustModeAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         Assert.NotNull(result);
@@ -80,26 +81,22 @@ public class HealthAndTrustTests : IntegrationTestBase
     }
 
     [Fact(Timeout = 5000)]
-    public async Task SetTrustMode_ShouldReturnUpdatedSettings()
+    public async Task SetTrustMode_ShouldSucceedOnNoContent()
     {
         // Arrange
-        var settings = new TrustModeSettings { TrustMode = "on-first-use" };
-        var json = JsonSerializer.Serialize(settings, JsonBotAPI.Options);
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath(path => path.Contains("/configuration") && path.Contains("/settings"))
-                .UsingPost())
+                .UsingPost()
+                .WithBody(new JsonMatcher(new { trust_mode = "on-first-use" })))
             .RespondWith(Response.Create()
-                .WithStatusCode(HttpStatusCode.OK)
-                .WithHeader("Content-Type", "application/json")
-                .WithBody(json));
+                .WithStatusCode(HttpStatusCode.NoContent));
 
         // Act
-        var result = await Client.SetTrustModeAsync("on-first-use",
+        await _client.SetTrustModeAsync("on-first-use",
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.NotNull(result);
-        Assert.Equal("on-first-use", result.TrustMode);
+        Assert.Single(_mockServer.LogEntries);
     }
 }

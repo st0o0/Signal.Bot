@@ -7,7 +7,7 @@ namespace Signal.Bot.Requests;
 /// </summary>
 /// <param name="Number">The phone number of the Signal account trusting the identity.</param>
 /// <param name="VerifiedNumber">The phone number of the contact whose identity is being verified and trusted.</param>
-public record TrustIdentityRequest(string Number, string VerifiedNumber)
+public record TrustIdentityRequest([property: JsonIgnore] string Number, [property: JsonIgnore] string VerifiedNumber)
     : RequestBase($"v1/identities/{Number}/trust/{VerifiedNumber}", HttpMethod.Put)
 {
     /// <summary>

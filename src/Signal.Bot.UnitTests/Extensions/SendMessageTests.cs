@@ -2,6 +2,7 @@ using System.Net;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 using R3;
+using Signal.Bot.Exceptions;
 using Signal.Bot.UnitTests.Utils;
 
 namespace Signal.Bot.UnitTests.Extensions;
@@ -15,14 +16,14 @@ public class SendMessageTests : BotTestBase
     {
         // Arrange
         const string message = "Hello World";
-        SetupResponse();
+        SetupJsonResponse("""{"timestamp":1700000000000}""", HttpStatusCode.Created);
 
         // Act
-        await Client.SendMessageAsync(message, RecipientNumber,
+        await _client.SendMessageAsync(message, RecipientNumber,
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        await HttpClientMock
+        await _httpClientMock
             .Received(1)
             .SendAsync(
                 Arg.Is<HttpRequestMessage>(req =>
@@ -36,17 +37,17 @@ public class SendMessageTests : BotTestBase
     {
         // Arrange
         var recipients = new[] { "+1111111111", "+2222222222", "+3333333333" };
-        SetupResponse();
+        SetupJsonResponse("""{"timestamp":1700000000000}""", HttpStatusCode.Created);
 
         // Act
-        await Client.SendMessageAsync(
+        await _client.SendMessageAsync(
             builder => builder
                 .WithRecipients(recipients)
                 .WithMessage("Broadcast message"),
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        await HttpClientMock.Received(1).SendAsync(
+        await _httpClientMock.Received(1).SendAsync(
             Arg.Any<HttpRequestMessage>(),
             Arg.Any<CancellationToken>());
     }
@@ -56,7 +57,7 @@ public class SendMessageTests : BotTestBase
     {
         // Act & Assert
         await Assert.ThrowsAsync<ArgumentNullException>(() =>
-            Client.SendMessageAsync(null!, RecipientNumber,
+            _client.SendMessageAsync(null!, RecipientNumber,
                 cancellationToken: TestContext.Current.CancellationToken));
     }
 
@@ -68,7 +69,7 @@ public class SendMessageTests : BotTestBase
     {
         // Act & Assert
         await Assert.ThrowsAsync<ArgumentException>(() =>
-            Client.SendMessageAsync(message, RecipientNumber,
+            _client.SendMessageAsync(message, RecipientNumber,
                 cancellationToken: TestContext.Current.CancellationToken));
     }
 
@@ -77,14 +78,14 @@ public class SendMessageTests : BotTestBase
     {
         // Arrange
         const string message = "Hello! 你好 🎉 @#$%^&*()";
-        SetupResponse();
+        SetupJsonResponse("""{"timestamp":1700000000000}""", HttpStatusCode.Created);
 
         // Act
-        await Client.SendMessageAsync(message, RecipientNumber,
+        await _client.SendMessageAsync(message, RecipientNumber,
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        await HttpClientMock.Received(1).SendAsync(
+        await _httpClientMock.Received(1).SendAsync(
             Arg.Any<HttpRequestMessage>(),
             Arg.Any<CancellationToken>());
     }
@@ -94,14 +95,14 @@ public class SendMessageTests : BotTestBase
     {
         // Arrange
         var longMessage = new string('A', 5000);
-        SetupResponse();
+        SetupJsonResponse("""{"timestamp":1700000000000}""", HttpStatusCode.Created);
 
         // Act
-        await Client.SendMessageAsync(longMessage, RecipientNumber,
+        await _client.SendMessageAsync(longMessage, RecipientNumber,
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        await HttpClientMock.Received(1).SendAsync(
+        await _httpClientMock.Received(1).SendAsync(
             Arg.Any<HttpRequestMessage>(),
             Arg.Any<CancellationToken>());
     }
@@ -110,50 +111,52 @@ public class SendMessageTests : BotTestBase
     public async Task SendMessageAsync_WithCancellationToken_ShouldPassTokenToHttpClient()
     {
         // Arrange
-        SetupResponse();
+        SetupJsonResponse("""{"timestamp":1700000000000}""", HttpStatusCode.Created);
 
         // Act
-        await Client.SendMessageAsync("Test", RecipientNumber, TestContext.Current.CancellationToken);
+        await _client.SendMessageAsync("Test", RecipientNumber, TestContext.Current.CancellationToken);
 
         // Assert
-        await HttpClientMock.Received(1).SendAsync(
+        await _httpClientMock.Received(1).SendAsync(
             Arg.Any<HttpRequestMessage>(),
             Arg.Any<CancellationToken>());
     }
 
     [Fact(Timeout = 5000)]
-    public async Task SendMessageAsync_WithAlreadyCancelledToken_ShouldHandleGracefully()
+    public async Task SendMessageAsync_WithAlreadyCancelledToken_ShouldThrowOperationCanceledException()
     {
         // Arrange
-        using var ctsCanceled = new CancellationTokenSource();
-        using var cts = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken, ctsCanceled.Token);
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        await cts.CancelAsync();
+        _httpClientMock
+            .SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>())
+            .Returns(call => Task.FromCanceled<HttpResponseMessage>(call.Arg<CancellationToken>()));
 
-        await ctsCanceled.CancelAsync();
-
-        SetupResponse();
+        var published = new List<Exception>();
+        using var subscription = _client.OnException.Subscribe(ex => published.Add(ex));
 
         // Act
-        var result = await Client.SendMessageAsync("Test", RecipientNumber, cts.Token);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            _client.SendMessageAsync("Test", RecipientNumber, cts.Token));
 
-        // Assert
-        Assert.Null(result);
+        // Assert: a cancellation requested by the caller is not an API failure and is not published
+        Assert.Empty(published);
     }
 
     [Theory(Timeout = 5000)]
     [InlineData(HttpStatusCode.Created)]
     [InlineData(HttpStatusCode.Accepted)]
-    [InlineData(HttpStatusCode.NoContent)]
     public async Task SendMessageAsync_WithSuccessStatusCodes_ShouldSucceed(HttpStatusCode statusCode)
     {
         // Arrange
-        SetupResponse(statusCode);
+        SetupJsonResponse("""{"timestamp":1700000000000}""", statusCode);
 
         // Act
-        await Client.SendMessageAsync("Test", RecipientNumber,
+        await _client.SendMessageAsync("Test", RecipientNumber,
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        await HttpClientMock.Received(1).SendAsync(
+        await _httpClientMock.Received(1).SendAsync(
             Arg.Any<HttpRequestMessage>(),
             Arg.Any<CancellationToken>());
     }
@@ -165,87 +168,86 @@ public class SendMessageTests : BotTestBase
     public async Task SendMessageAsync_WithDifferentPhoneNumberFormats_ShouldCallHttpClient(string phoneNumber)
     {
         // Arrange
-        SetupResponse();
+        SetupJsonResponse("""{"timestamp":1700000000000}""", HttpStatusCode.Created);
 
         // Act
-        await Client.SendMessageAsync("Test", phoneNumber,
+        await _client.SendMessageAsync("Test", phoneNumber,
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        await HttpClientMock.Received(1).SendAsync(
+        await _httpClientMock.Received(1).SendAsync(
             Arg.Any<HttpRequestMessage>(),
             Arg.Any<CancellationToken>());
     }
 
     [Fact(Timeout = 5000)]
-    public async Task SendMessageAsync_WithHttpException_HandlesGracefully()
+    public async Task SendMessageAsync_WithHttpException_ThrowsRequestExceptionWithInnerException()
     {
-        HttpClientMock
+        var transportError = new HttpRequestException("connection refused");
+        _httpClientMock
             .SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>())
-            .ThrowsAsync(new HttpRequestException());
+            .ThrowsAsync(transportError);
 
-        var exceptions = 0;
-        using var t = Client.OnException.Subscribe(x =>
-        {
-            if (x is HttpRequestException)
-            {
-                exceptions++;
-            }
-        });
-        await Client.SendMessageAsync("+1234567890", "Test message",
-            cancellationToken: TestContext.Current.CancellationToken);
+        var published = new List<Exception>();
+        using var subscription = _client.OnException.Subscribe(ex => published.Add(ex));
+
+        var exception = await Assert.ThrowsAsync<RequestException>(() =>
+            _client.SendMessageAsync("+1234567890", "Test message",
+                cancellationToken: TestContext.Current.CancellationToken));
 
         Assert.Multiple(
-            async () => await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>()),
-            () => Assert.Equal(1, exceptions));
+            () => Assert.Equal("connection refused", exception.Message),
+            () => Assert.Null(exception.HttpStatusCode),
+            () => Assert.Same(transportError, exception.InnerException),
+            () => Assert.Same(exception, Assert.Single(published)));
     }
 
     [Fact(Timeout = 5000)]
     public async Task SendMessageAsync_MultipleCallsInParallel_AllSucceed()
     {
-        SetupResponse();
+        SetupJsonResponse("""{"timestamp":1700000000000}""", HttpStatusCode.Created);
 
         var tasks = Enumerable.Range(1, 5)
-            .Select(i => Client.SendMessageAsync($"+123456789{i}", $"Message {i}", TestContext.Current.CancellationToken))
+            .Select(i => _client.SendMessageAsync($"+123456789{i}", $"Message {i}", TestContext.Current.CancellationToken))
             .ToList();
 
         await Task.WhenAll(tasks);
 
-        await HttpClientMock.Received(5).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(5).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 
     [Fact(Timeout = 5000)]
     public async Task SendMessageAsync_WithSpecialCharactersInMessage_CallsHttpClient()
     {
         const string message = "Hello! 你好 🎉 @#$%^&*()";
-        SetupResponse();
+        SetupJsonResponse("""{"timestamp":1700000000000}""", HttpStatusCode.Created);
 
-        await Client.SendMessageAsync("+1234567890", message,
+        await _client.SendMessageAsync("+1234567890", message,
             cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 
     [Fact(Timeout = 5000)]
     public async Task SendMessageAsync_WithVeryLongMessage_CallsHttpClient()
     {
         var message = new string('a', 5000);
-        SetupResponse();
+        SetupJsonResponse("""{"timestamp":1700000000000}""", HttpStatusCode.Created);
 
-        await Client.SendMessageAsync("+1234567890", message,
+        await _client.SendMessageAsync("+1234567890", message,
             cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 
     [Fact(Timeout = 5000)]
     public async Task SendMessageAsync_WithPhoneNumberVariants_CallsHttpClient()
     {
-        SetupResponse();
+        SetupJsonResponse("""{"timestamp":1700000000000}""", HttpStatusCode.Created);
 
-        await Client.SendMessageAsync("+1-234-567-8900", "Message",
+        await _client.SendMessageAsync("+1-234-567-8900", "Message",
             cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 }

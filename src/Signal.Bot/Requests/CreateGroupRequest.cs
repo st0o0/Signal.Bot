@@ -7,7 +7,7 @@ namespace Signal.Bot.Requests;
 /// Represents a request to create a new Signal group with specified settings and initial members.
 /// </summary>
 /// <param name="Number">The phone number of the Signal account creating the group.</param>
-public record CreateGroupRequest(string Number) : RequestBase<Group>($"v1/groups/{Number}")
+public record CreateGroupRequest([property: JsonIgnore] string Number) : RequestBase<Group>($"v1/groups/{Number}")
 {
     /// <summary>
     /// Gets or sets the name of the group.

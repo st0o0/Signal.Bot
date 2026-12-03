@@ -1,11 +1,10 @@
-using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using R3;
 using Signal.Bot.Args;
 using Signal.Bot.Exceptions;
 using Signal.Bot.Requests;
 using Signal.Bot.Serialization;
-using R3;
 
 namespace Signal.Bot;
 
@@ -67,57 +66,64 @@ public sealed class SignalBotClient : ISignalBotClient
     /// Sends an HTTP request to the Signal Bot API and returns the raw HTTP response.
     /// </summary>
     /// <param name="request">The request to send.</param>
-    /// <param name="queryParameters">Optional query parameters to append to the request URL.</param>
+    /// <param name="queryParameters">
+    /// Optional additional query parameters. They are appended to the query parameters the request itself defines
+    /// (<see cref="IRequest.AddQueryParameters"/>), see <see cref="QueryParameterRegistry"/>.
+    /// </param>
     /// <param name="cancellationToken">Cancellation token to cancel the operation.</param>
-    /// <returns>The HTTP response message.</returns>
+    /// <returns>The HTTP response message. It always has a success status code.</returns>
+    /// <exception cref="RequestException">
+    /// Thrown when the server answers with a non-success status code (<see cref="RequestException.HttpStatusCode"/> and the
+    /// server error message are set), when the request times out, or when the server cannot be reached
+    /// (the <see cref="HttpRequestException"/> is the inner exception). The exception is also published on <see cref="OnException"/>.
+    /// </exception>
+    /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
     public async Task<HttpResponseMessage> SendAsync(IRequest request,
         IQueryParameterRegistry? queryParameters = null,
         CancellationToken cancellationToken = default)
     {
         try
         {
-            var methodName = request.MethodName;
-
-            var httpRequest = new HttpRequestMessage(request.HttpMethod, methodName)
+            var httpRequest = new HttpRequestMessage(request.HttpMethod, BuildRelativeUri(request, queryParameters))
             {
                 Content = request.ToHttpContent()
             };
             _onApiRequest.OnNext(new OnApiRequestArgs(request, httpRequest));
-            HttpResponseMessage? httpResponse;
+            HttpResponseMessage httpResponse;
             try
             {
                 httpResponse = await _httpClient
                     .SendAsync(httpRequest, cancellationToken)
                     .ConfigureAwait(false);
-
-                if (httpResponse.StatusCode is HttpStatusCode.BadRequest)
-                {
-                    var content = await httpResponse.Content.ReadAsStringAsync(cancellationToken);
-                    var error = JsonSerializer.Deserialize(content, JsonBotAPI.Get<Types.ErrorResponse>())!;
-                    throw new HttpRequestException(error.Message);
-                }
-
-                httpResponse.EnsureSuccessStatusCode();
             }
-            catch (TaskCanceledException exception)
+            catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested)
             {
-                if (cancellationToken.IsCancellationRequested)
-                {
-                    throw;
-                }
-
                 throw new RequestException("Bot API Request timed out", exception);
+            }
+            catch (HttpRequestException exception)
+            {
+                throw new RequestException(exception.Message, exception);
+            }
+
+            if (!httpResponse.IsSuccessStatusCode)
+            {
+                using (httpResponse)
+                {
+                    throw await CreateExceptionAsync(httpResponse, cancellationToken).ConfigureAwait(false);
+                }
             }
 
             _onApiResponse.OnNext(new OnApiResponseArgs(request, httpRequest, httpResponse));
             return httpResponse;
         }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
         catch (Exception ex)
         {
-            _onException.OnNext(ex);
-            _onApiRequest.OnErrorResume(ex);
-            _onApiResponse.OnErrorResume(ex);
-            return null!;
+            Report(ex);
+            throw;
         }
     }
 
@@ -128,12 +134,14 @@ public sealed class SignalBotClient : ISignalBotClient
     /// <param name="queryParameters">Optional query parameters to append to the request URL.</param>
     /// <param name="cancellationToken">Cancellation token to cancel the operation.</param>
     /// <returns>A task that completes when the request is sent successfully.</returns>
+    /// <exception cref="RequestException">Thrown when the request fails, see <see cref="SendAsync"/>.</exception>
     public async Task SendRequestAsync(
         IRequest request,
         IQueryParameterRegistry? queryParameters = null,
         CancellationToken cancellationToken = default)
     {
-        _ = await SendAsync(request, queryParameters, cancellationToken: cancellationToken).ConfigureAwait(false);
+        using var response = await SendAsync(request, queryParameters, cancellationToken: cancellationToken)
+            .ConfigureAwait(false);
     }
 
     /// <summary>
@@ -143,24 +151,89 @@ public sealed class SignalBotClient : ISignalBotClient
     /// <param name="request">The request to send.</param>
     /// <param name="queryParameters">Optional query parameters to append to the request URL.</param>
     /// <param name="cancellationToken">Cancellation token to cancel the operation.</param>
-    /// <returns>The deserialized response of type TResponse.</returns>
+    /// <returns>The deserialized response of type <typeparamref name="TResponse"/>.</returns>
+    /// <exception cref="RequestException">
+    /// Thrown when the request fails, see <see cref="SendAsync"/>, when the server answered successfully with an empty body
+    /// or a JSON <c>null</c> although a response body is expected, or when the response body cannot be deserialized.
+    /// Requests that do not return a body derive from <see cref="RequestBase"/> and use <see cref="SendRequestAsync(IRequest, IQueryParameterRegistry?, CancellationToken)"/>.
+    /// </exception>
     public async Task<TResponse> SendRequestAsync<TResponse>(IRequest<TResponse> request,
         IQueryParameterRegistry? queryParameters = null,
         CancellationToken cancellationToken = default)
     {
+        using var httpResponse = await SendAsync(request, queryParameters, cancellationToken: cancellationToken)
+            .ConfigureAwait(false);
+        cancellationToken.ThrowIfCancellationRequested();
+        var content = await httpResponse.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);
+        if (content.Length == 0)
+        {
+            throw ReportAndCreate(new RequestException(
+                "Bot API answered without a response body although one was expected", httpResponse.StatusCode));
+        }
+
         try
         {
-            var httpResponse = await SendAsync(request, queryParameters, cancellationToken: cancellationToken);
-            var response = await httpResponse.Content.ReadFromJsonAsync(JsonBotAPI.Get<TResponse>(), cancellationToken);
-            return response!;
+            var response = JsonSerializer.Deserialize(content, JsonBotAPI.Get<TResponse>());
+            if (response is null)
+            {
+                throw ReportAndCreate(new RequestException(
+                    "Bot API answered with a null response body although one was expected", httpResponse.StatusCode));
+            }
+
+            return response;
         }
-        catch (Exception ex)
+        catch (JsonException ex)
         {
-            _onException.OnNext(ex);
-            _onApiRequest.OnErrorResume(ex);
-            _onApiResponse.OnErrorResume(ex);
-            return default!;
+            throw ReportAndCreate(new RequestException(
+                "Bot API response could not be deserialized", httpResponse.StatusCode, ex));
         }
+    }
+
+    private static string BuildRelativeUri(IRequest request, IQueryParameterRegistry? additional)
+    {
+        var registry = new QueryParameterRegistry();
+        request.AddQueryParameters(registry);
+        var query = registry.Build();
+        var extra = additional?.Build() ?? string.Empty;
+        if (extra.Length > 0)
+        {
+            query = query.Length == 0 ? extra : $"{query}&{extra.TrimStart('?')}";
+        }
+
+        return request.MethodName + query;
+    }
+
+    private RequestException ReportAndCreate(RequestException exception)
+    {
+        Report(exception);
+        return exception;
+    }
+
+    private void Report(Exception exception)
+    {
+        _onException.OnNext(exception);
+        _onApiRequest.OnErrorResume(exception);
+        _onApiResponse.OnErrorResume(exception);
+    }
+
+    private static async Task<RequestException> CreateExceptionAsync(HttpResponseMessage response,
+        CancellationToken cancellationToken)
+    {
+        string? serverMessage = null;
+        try
+        {
+            var content = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+            serverMessage = JsonSerializer.Deserialize(content, JsonBotAPI.Get<Types.ErrorResponse>())?.Message;
+        }
+        catch (JsonException)
+        {
+            serverMessage = null; // not the documented error payload; the status line is used instead
+        }
+
+        var message = string.IsNullOrWhiteSpace(serverMessage)
+            ? $"Bot API request failed with status code {(int)response.StatusCode} ({response.StatusCode})"
+            : serverMessage;
+        return new RequestException(message, response.StatusCode);
     }
 
     /// <summary>

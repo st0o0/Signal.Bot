@@ -41,7 +41,7 @@ public static class JsonBotAPI
     /// <exception cref="InvalidOperationException">Thrown when no type information is registered for the specified type.</exception>
     public static JsonTypeInfo Get(Type key)
     {
-        return TypeInfos.TryGetValue(key, out var typeInfo)
+        return _typeInfos.TryGetValue(key, out var typeInfo)
             ? typeInfo
             : throw new InvalidOperationException($"No JsonTypeInfo for {key.Name}");
     }
@@ -52,9 +52,10 @@ public static class JsonBotAPI
     /// <typeparam name="T">The type for which to retrieve type information.</typeparam>
     /// <returns>The <see cref="JsonTypeInfo{T}"/> associated with the specified type.</returns>
     /// <exception cref="InvalidOperationException">Thrown when no type information is registered for the specified type.</exception>
-    public static JsonTypeInfo<T> Get<T>() => (Get(typeof(T)) as JsonTypeInfo<T>)!;
+    public static JsonTypeInfo<T> Get<T>() => Get(typeof(T)) as JsonTypeInfo<T>
+        ?? throw new InvalidOperationException($"No JsonTypeInfo<{typeof(T).Name}> for {typeof(T).Name}");
 
-    private static readonly ImmutableDictionary<Type, JsonTypeInfo> TypeInfos = new Dictionary<Type, JsonTypeInfo>
+    private static readonly ImmutableDictionary<Type, JsonTypeInfo> _typeInfos = new Dictionary<Type, JsonTypeInfo>
     {
         // Response Types
         { typeof(About), JsonBotSerializerContext.Default.About },
@@ -188,6 +189,7 @@ public static class JsonBotAPI
         { typeof(List<Identity>), JsonBotSerializerContext.Default.ListIdentity },
         { typeof(List<int>), JsonBotSerializerContext.Default.ListInt32 },
         { typeof(List<Mention>), JsonBotSerializerContext.Default.ListMention },
+        { typeof(List<ReceivedMessage>), JsonBotSerializerContext.Default.ListReceivedMessage },
         { typeof(List<Search>), JsonBotSerializerContext.Default.ListSearch },
         { typeof(List<SharedContact>), JsonBotSerializerContext.Default.ListSharedContact },
         { typeof(List<StickerPack>), JsonBotSerializerContext.Default.ListStickerPack },

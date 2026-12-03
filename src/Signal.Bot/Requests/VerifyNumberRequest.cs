@@ -7,8 +7,8 @@ namespace Signal.Bot.Requests;
 /// </summary>
 /// <param name="Number">The phone number being verified.</param>
 /// <param name="Token">The verification code received from Signal.</param>
-public record VerifyNumberRequest(string Number, string Token)
-    : RequestBase<string>($"v1/register/{Number}/verify/{Token}")
+public record VerifyNumberRequest([property: JsonIgnore] string Number, [property: JsonIgnore] string Token)
+    : RequestBase($"v1/register/{Number}/verify/{Token}")
 {
     /// <summary>
     /// Gets or sets the registration lock PIN if the Signal account has PIN protection enabled.

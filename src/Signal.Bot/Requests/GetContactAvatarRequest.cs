@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 namespace Signal.Bot.Requests;
 
 /// <summary>
@@ -5,5 +6,5 @@ namespace Signal.Bot.Requests;
 /// </summary>
 /// <param name="Number">The phone number of the Signal account.</param>
 /// <param name="ContactUuid">The UUID of the contact.</param>
-public record GetContactAvatarRequest(string Number, string ContactUuid)
+public record GetContactAvatarRequest([property: JsonIgnore] string Number, [property: JsonIgnore] string ContactUuid)
     : RequestBase($"v1/contacts/{Number}/{ContactUuid}/avatar", HttpMethod.Get);
