@@ -53,7 +53,7 @@ public class ReactionTests : IntegrationTestBase
 
         // Act
         await _client.RemoveReactionAsync(reaction, RecipientNumber, RecipientNumber,
-            cancellationToken: TestContext.Current.CancellationToken);
+            new DateTime(2025, 1, 15, 10, 30, 0, DateTimeKind.Utc), cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Single(_mockServer.LogEntries);

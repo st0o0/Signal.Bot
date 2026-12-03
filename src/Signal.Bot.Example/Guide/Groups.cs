@@ -38,6 +38,26 @@ public class Groups
         #endregion ListingGroups
     }
 
+    public async Task ListingGroupsExpanded()
+    {
+        #region ListingGroupsExpanded
+        var groups = await client.GetGroupsExpandedAsync();
+
+        foreach (var group in groups)
+        {
+            Console.WriteLine($"Group: {group.Name}");
+            foreach (var member in group.Members ?? [])
+            {
+                // Members that are known only by their UUID have an empty number.
+                Console.WriteLine($"  Member: {member.Number} ({member.Uuid})");
+            }
+        }
+
+        var single = await client.GetGroupExpandedAsync("your-group-id-here");
+        Console.WriteLine($"Admins: {single.Admins?.Count ?? 0}");
+        #endregion ListingGroupsExpanded
+    }
+
     public async Task GettingGroupDetails()
     {
         #region GettingGroupDetails

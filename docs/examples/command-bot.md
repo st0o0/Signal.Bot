@@ -13,7 +13,7 @@ This example demonstrates:
 
 ## Code
 
-<<< ./../../src/Signal.Bot.Example/Examples/EchoBot.cs#EchoBot{csharp}
+<<< ./../../src/Signal.Bot.Example/Examples/CommandBot.cs#CommandBot{csharp}
 
 ## Usage Examples
 
@@ -90,23 +90,24 @@ static async Task HandleAdminCommand(string sender, string text, CancellationTok
 ### 2. Command Cooldowns
 
 ```csharp
-private static readonly Dictionary<string, Dictionary<string, DateTime>> _commandCooldowns = new();
+private static readonly Dictionary<string, Dictionary<string, DateTimeOffset>> _commandCooldowns = new();
+private static readonly TimeProvider _timeProvider = TimeProvider.System;
 
 static bool IsOnCooldown(string sender, string command, int cooldownSeconds)
 {
     if (!_commandCooldowns.ContainsKey(command))
-        _commandCooldowns[command] = new Dictionary<string, DateTime>();
+        _commandCooldowns[command] = new Dictionary<string, DateTimeOffset>();
 
     if (_commandCooldowns[command].TryGetValue(sender, out var lastUse))
     {
-        var remaining = (lastUse.AddSeconds(cooldownSeconds) - DateTime.Now).TotalSeconds;
+        var remaining = (lastUse.AddSeconds(cooldownSeconds) - _timeProvider.GetUtcNow()).TotalSeconds;
         if (remaining > 0)
         {
             return true;
         }
     }
 
-    _commandCooldowns[command][sender] = DateTime.Now;
+    _commandCooldowns[command][sender] = _timeProvider.GetUtcNow();
     return false;
 }
 

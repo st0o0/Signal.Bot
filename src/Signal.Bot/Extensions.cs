@@ -407,6 +407,21 @@ public static class Extensions
     }
 
     /// <summary>
+    /// Retrieves all Signal groups that the bot is a member of, with typed member objects (number and UUID)
+    /// instead of plain identifier strings.
+    /// </summary>
+    /// <param name="client">The <see cref="ISignalBotClient"/> instance.</param>
+    /// <param name="cancellationToken">A <see cref="CancellationToken"/> to observe for cancellation requests.</param>
+    /// <returns>A collection of <see cref="ExpandedGroup"/> objects.</returns>
+    public static async Task<ICollection<ExpandedGroup>> GetGroupsExpandedAsync(this ISignalBotClient client,
+        CancellationToken cancellationToken = default)
+    {
+        var request = new GetGroupsExpandedRequest(client.Number);
+        var result = await client.SendRequestAsync(request, cancellationToken: cancellationToken);
+        return result.ToArray();
+    }
+
+    /// <summary>
     /// Creates a new Signal group with specified settings and initial members.
     /// </summary>
     /// <param name="client">The <see cref="ISignalBotClient"/> instance.</param>
@@ -435,6 +450,22 @@ public static class Extensions
         CancellationToken cancellationToken = default)
     {
         var request = new GetGroupRequest(client.Number, groupId);
+        return await client.SendRequestAsync(request, cancellationToken: cancellationToken);
+    }
+
+    /// <summary>
+    /// Retrieves detailed information about a specific Signal group, with typed member objects (number and UUID)
+    /// instead of plain identifier strings.
+    /// </summary>
+    /// <param name="client">The <see cref="ISignalBotClient"/> instance.</param>
+    /// <param name="groupId">The unique identifier of the group.</param>
+    /// <param name="cancellationToken">A <see cref="CancellationToken"/> to observe for cancellation requests.</param>
+    /// <returns>An <see cref="ExpandedGroup"/> object containing the group details.</returns>
+    public static async Task<ExpandedGroup> GetGroupExpandedAsync(this ISignalBotClient client,
+        string groupId,
+        CancellationToken cancellationToken = default)
+    {
+        var request = new GetGroupExpandedRequest(client.Number, groupId);
         return await client.SendRequestAsync(request, cancellationToken: cancellationToken);
     }
 
@@ -591,21 +622,21 @@ public static class Extensions
     /// <param name="client">The <see cref="ISignalBotClient"/> instance.</param>
     /// <param name="groupId">The unique identifier of the group.</param>
     /// <param name="targetAuthor">The phone number of the message author.</param>
-    /// <param name="timestamp">The timestamp of the message to pin. If null, uses current UTC time.</param>
+    /// <param name="timestamp">The timestamp of the message to pin.</param>
     /// <param name="duration">Optional duration for the pin.</param>
     /// <param name="cancellationToken">A <see cref="CancellationToken"/> to observe for cancellation requests.</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
     public static async Task PinMessageAsync(this ISignalBotClient client,
         string groupId,
         string targetAuthor,
-        DateTime? timestamp = null,
+        DateTime timestamp,
         int? duration = null,
         CancellationToken cancellationToken = default)
     {
         var request = new PinMessageRequest(client.Number, groupId)
         {
             TargetAuthor = targetAuthor,
-            Timestamp = timestamp ?? DateTime.UtcNow,
+            Timestamp = timestamp,
             Duration = duration
         };
         await client.SendRequestAsync(request, cancellationToken: cancellationToken);
@@ -617,19 +648,19 @@ public static class Extensions
     /// <param name="client">The <see cref="ISignalBotClient"/> instance.</param>
     /// <param name="groupId">The unique identifier of the group.</param>
     /// <param name="targetAuthor">The phone number of the message author.</param>
-    /// <param name="timestamp">The timestamp of the message to unpin. If null, uses current UTC time.</param>
+    /// <param name="timestamp">The timestamp of the message to unpin.</param>
     /// <param name="cancellationToken">A <see cref="CancellationToken"/> to observe for cancellation requests.</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
     public static async Task UnpinMessageAsync(this ISignalBotClient client,
         string groupId,
         string targetAuthor,
-        DateTime? timestamp = null,
+        DateTime timestamp,
         CancellationToken cancellationToken = default)
     {
         var request = new UnpinMessageRequest(client.Number, groupId)
         {
             TargetAuthor = targetAuthor,
-            Timestamp = timestamp ?? DateTime.UtcNow
+            Timestamp = timestamp
         };
         await client.SendRequestAsync(request, cancellationToken: cancellationToken);
     }
@@ -666,18 +697,18 @@ public static class Extensions
     /// </summary>
     /// <param name="client">The <see cref="ISignalBotClient"/> instance.</param>
     /// <param name="recipient">The phone number or group ID where the message should be deleted.</param>
-    /// <param name="timestamp">The timestamp of the message to delete. If null, uses current UTC time.</param>
+    /// <param name="timestamp">The timestamp of the message to delete.</param>
     /// <param name="cancellationToken">A <see cref="CancellationToken"/> to observe for cancellation requests.</param>
     /// <returns>An <see cref="Acknowledged"/> response confirming the deletion request.</returns>
     public static async Task<Acknowledged> RemoteDeleteAsync(this ISignalBotClient client,
         string recipient,
-        DateTime? timestamp = null,
+        DateTime timestamp,
         CancellationToken cancellationToken = default)
     {
         var request = new RemoteDeleteRequest(client.Number)
         {
             Recipient = recipient,
-            Timestamp = timestamp ?? DateTime.UtcNow
+            Timestamp = timestamp
         };
         return await client.SendRequestAsync(request, cancellationToken: cancellationToken);
     }
@@ -897,14 +928,14 @@ public static class Extensions
     /// <param name="reaction">The emoji to react with (e.g., "👍", "❤️", "😂").</param>
     /// <param name="recipient">The phone number or group ID of the conversation.</param>
     /// <param name="targetAuthor">The phone number of the message author.</param>
-    /// <param name="timestamp">The timestamp of the message to react to. If null, uses current UTC time.</param>
+    /// <param name="timestamp">The timestamp of the message to react to.</param>
     /// <param name="cancellationToken">A <see cref="CancellationToken"/> to observe for cancellation requests.</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
     public static async Task AddReactionAsync(this ISignalBotClient client,
         string reaction,
         string recipient,
         string targetAuthor,
-        DateTime? timestamp = null,
+        DateTime timestamp,
         CancellationToken cancellationToken = default)
     {
         var request = new AddReactionRequest(client.Number)
@@ -912,7 +943,7 @@ public static class Extensions
             Reaction = reaction,
             Recipient = recipient,
             TargetAuthor = targetAuthor,
-            Timestamp = timestamp ?? DateTime.UtcNow
+            Timestamp = timestamp
         };
         await client.SendRequestAsync(request, cancellationToken: cancellationToken);
     }
@@ -924,14 +955,14 @@ public static class Extensions
     /// <param name="reaction">The emoji reaction to remove (e.g., "👍", "❤️", "😂").</param>
     /// <param name="recipient">The phone number or group ID of the conversation.</param>
     /// <param name="targetAuthor">The phone number of the message author.</param>
-    /// <param name="timestamp">The timestamp of the message. If null, uses current UTC time.</param>
+    /// <param name="timestamp">The timestamp of the message the reaction belongs to.</param>
     /// <param name="cancellationToken">A <see cref="CancellationToken"/> to observe for cancellation requests.</param>
     /// <returns>A task that completes when the reaction was removed (204 No Content).</returns>
     public static async Task RemoveReactionAsync(this ISignalBotClient client,
         string reaction,
         string recipient,
         string targetAuthor,
-        DateTime? timestamp = null,
+        DateTime timestamp,
         CancellationToken cancellationToken = default)
     {
         var request = new RemoveReactionRequest(client.Number)
@@ -939,7 +970,7 @@ public static class Extensions
             Reaction = reaction,
             Recipient = recipient,
             TargetAuthor = targetAuthor,
-            Timestamp = timestamp ?? DateTime.UtcNow
+            Timestamp = timestamp
         };
         await client.SendRequestAsync(request, cancellationToken: cancellationToken);
     }
@@ -953,20 +984,20 @@ public static class Extensions
     /// </summary>
     /// <param name="client">The <see cref="ISignalBotClient"/> instance.</param>
     /// <param name="recipient">The phone number of the message sender.</param>
-    /// <param name="timestamp">The timestamp of the message. If null, uses current UTC time.</param>
+    /// <param name="timestamp">The timestamp of the message.</param>
     /// <param name="receiptType">The type of receipt to send (Read, Delivery, or Viewed). Default is Read.</param>
     /// <param name="cancellationToken">A <see cref="CancellationToken"/> to observe for cancellation requests.</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
     public static async Task SendReceiptAsync(this ISignalBotClient client,
         string recipient,
-        DateTime? timestamp = null,
+        DateTime timestamp,
         ReceiptType receiptType = ReceiptType.Read,
         CancellationToken cancellationToken = default)
     {
         var request = new SendReceiptsRequest(client.Number)
         {
             Recipient = recipient,
-            Timestamp = timestamp ?? DateTime.UtcNow,
+            Timestamp = timestamp,
             ReceiptType = receiptType
         };
         await client.SendRequestAsync(request, cancellationToken: cancellationToken);

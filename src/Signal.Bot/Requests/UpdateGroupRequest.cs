@@ -8,7 +8,7 @@ namespace Signal.Bot.Requests;
 /// <param name="Number">The phone number of the Signal account updating the group.</param>
 /// <param name="GroupId">The unique identifier of the group to update.</param>
 public record UpdateGroupRequest([property: JsonIgnore] string Number, [property: JsonIgnore] string GroupId)
-    : RequestBase($"/v1/groups/{Number}/{GroupId}", HttpMethod.Put)
+    : RequestBase($"v1/groups/{Number}/{GroupId}", HttpMethod.Put)
 {
     /// <summary>
     /// Gets or sets the base64-encoded avatar image for the group. Set to <see langword="null"/> or empty to remove the avatar.

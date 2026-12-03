@@ -68,6 +68,30 @@ public class RequestBodyTests
     }
 
     [Fact(Timeout = 5000)]
+    public async Task RemoveReactionRequest_WritesTheCallerSuppliedTimestampAsJsonNumber()
+    {
+        var handler = StubHttpMessageHandler.Status(System.Net.HttpStatusCode.NoContent);
+        using var client = CreateClient(handler);
+
+        await client.SendRequestAsync(
+            new RemoveReactionRequest("+1234567890")
+            {
+                Reaction = "x",
+                Recipient = "+49170",
+                TargetAuthor = "+49171",
+                Timestamp = new DateTime(2025, 1, 15, 10, 30, 0, DateTimeKind.Utc)
+            },
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        var request = Assert.Single(handler.Requests);
+        Assert.Multiple(
+            () => Assert.Equal(HttpMethod.Delete, request.Method),
+            () => Assert.Equal($"{BaseUrl}/v1/reactions/+1234567890", request.Uri),
+            () => AssertJson("""{"reaction":"x","recipient":"+49170","target_author":"+49171","timestamp":1736937000000}""",
+                request.Body));
+    }
+
+    [Fact(Timeout = 5000)]
     public async Task VotePollRequest_WritesPollTimestampAsJsonString()
     {
         var handler = StubHttpMessageHandler.Status(System.Net.HttpStatusCode.NoContent);

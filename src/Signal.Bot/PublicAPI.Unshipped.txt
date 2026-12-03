@@ -7,6 +7,8 @@ override sealed Signal.Bot.Requests.GetContactsRequest.Equals(Signal.Bot.Request
 *REMOVED*override sealed Signal.Bot.Requests.GetContactsRequest.Equals(Signal.Bot.Requests.RequestBase<System.Collections.Generic.List<Signal.Bot.Types.Contact!>?>? other) -> bool
 override sealed Signal.Bot.Requests.GetDevicesRequest.Equals(Signal.Bot.Requests.RequestBase<System.Collections.Generic.List<Signal.Bot.Types.Device!>!>? other) -> bool
 *REMOVED*override sealed Signal.Bot.Requests.GetDevicesRequest.Equals(Signal.Bot.Requests.RequestBase<System.Collections.Generic.List<Signal.Bot.Types.Device!>?>? other) -> bool
+override sealed Signal.Bot.Requests.GetGroupExpandedRequest.Equals(Signal.Bot.Requests.RequestBase<Signal.Bot.Types.ExpandedGroup!>? other) -> bool
+override sealed Signal.Bot.Requests.GetGroupsExpandedRequest.Equals(Signal.Bot.Requests.RequestBase<System.Collections.Generic.List<Signal.Bot.Types.ExpandedGroup!>!>? other) -> bool
 override sealed Signal.Bot.Requests.GetGroupsRequest.Equals(Signal.Bot.Requests.RequestBase<System.Collections.Generic.List<Signal.Bot.Types.Group!>!>? other) -> bool
 *REMOVED*override sealed Signal.Bot.Requests.GetGroupsRequest.Equals(Signal.Bot.Requests.RequestBase<System.Collections.Generic.List<Signal.Bot.Types.Group!>?>? other) -> bool
 override sealed Signal.Bot.Requests.GetIdentitiesRequest.Equals(Signal.Bot.Requests.RequestBase<System.Collections.Generic.List<Signal.Bot.Types.Identity!>!>? other) -> bool
@@ -27,10 +29,30 @@ override sealed Signal.Bot.Requests.VerifyNumberRequest.Equals(Signal.Bot.Reques
 *REMOVED*override sealed Signal.Bot.Requests.VerifyNumberRequest.Equals(Signal.Bot.Requests.RequestBase<string!>? other) -> bool
 override Signal.Bot.Requests.GetContactRequest.AddQueryParameters(Signal.Bot.IQueryParameterRegistry! registry) -> void
 override Signal.Bot.Requests.GetContactsRequest.AddQueryParameters(Signal.Bot.IQueryParameterRegistry! registry) -> void
+override Signal.Bot.Requests.GetGroupExpandedRequest.<Clone>$() -> Signal.Bot.Requests.GetGroupExpandedRequest!
+override Signal.Bot.Requests.GetGroupExpandedRequest.AddQueryParameters(Signal.Bot.IQueryParameterRegistry! registry) -> void
+override Signal.Bot.Requests.GetGroupExpandedRequest.EqualityContract.get -> System.Type!
+override Signal.Bot.Requests.GetGroupExpandedRequest.Equals(object? obj) -> bool
+override Signal.Bot.Requests.GetGroupExpandedRequest.GetHashCode() -> int
+override Signal.Bot.Requests.GetGroupExpandedRequest.PrintMembers(System.Text.StringBuilder! builder) -> bool
+override Signal.Bot.Requests.GetGroupExpandedRequest.ToString() -> string!
+override Signal.Bot.Requests.GetGroupsExpandedRequest.<Clone>$() -> Signal.Bot.Requests.GetGroupsExpandedRequest!
+override Signal.Bot.Requests.GetGroupsExpandedRequest.AddQueryParameters(Signal.Bot.IQueryParameterRegistry! registry) -> void
+override Signal.Bot.Requests.GetGroupsExpandedRequest.EqualityContract.get -> System.Type!
+override Signal.Bot.Requests.GetGroupsExpandedRequest.Equals(object? obj) -> bool
+override Signal.Bot.Requests.GetGroupsExpandedRequest.GetHashCode() -> int
+override Signal.Bot.Requests.GetGroupsExpandedRequest.PrintMembers(System.Text.StringBuilder! builder) -> bool
+override Signal.Bot.Requests.GetGroupsExpandedRequest.ToString() -> string!
 override Signal.Bot.Requests.GetQrCodeLinkRequest.AddQueryParameters(Signal.Bot.IQueryParameterRegistry! registry) -> void
 override Signal.Bot.Requests.GetRawDeviceLinkRequest.AddQueryParameters(Signal.Bot.IQueryParameterRegistry! registry) -> void
 override Signal.Bot.Requests.GetReceivedMessagesRequest.AddQueryParameters(Signal.Bot.IQueryParameterRegistry! registry) -> void
 override Signal.Bot.Requests.SearchNumbersRequest.AddQueryParameters(Signal.Bot.IQueryParameterRegistry! registry) -> void
+override Signal.Bot.Types.ExpandedGroup.Equals(object? obj) -> bool
+override Signal.Bot.Types.ExpandedGroup.GetHashCode() -> int
+override Signal.Bot.Types.ExpandedGroup.ToString() -> string!
+override Signal.Bot.Types.GroupMember.Equals(object? obj) -> bool
+override Signal.Bot.Types.GroupMember.GetHashCode() -> int
+override Signal.Bot.Types.GroupMember.ToString() -> string!
 Signal.Bot.IQueryParameterRegistry.Build() -> string!
 Signal.Bot.QueryParameterRegistry
 Signal.Bot.QueryParameterRegistry.Add<T>(string! valueName, T value, System.Func<T, string!>? valueFactory = null) -> void
@@ -42,6 +64,20 @@ Signal.Bot.Requests.GetContactRequest.AllRecipients.get -> bool?
 Signal.Bot.Requests.GetContactRequest.AllRecipients.set -> void
 Signal.Bot.Requests.GetContactsRequest.AllRecipients.get -> bool?
 Signal.Bot.Requests.GetContactsRequest.AllRecipients.set -> void
+Signal.Bot.Requests.GetGroupExpandedRequest
+Signal.Bot.Requests.GetGroupExpandedRequest.Deconstruct(out string! Number, out string! GroupId) -> void
+Signal.Bot.Requests.GetGroupExpandedRequest.GetGroupExpandedRequest(Signal.Bot.Requests.GetGroupExpandedRequest! original) -> void
+Signal.Bot.Requests.GetGroupExpandedRequest.GetGroupExpandedRequest(string! Number, string! GroupId) -> void
+Signal.Bot.Requests.GetGroupExpandedRequest.GroupId.get -> string!
+Signal.Bot.Requests.GetGroupExpandedRequest.GroupId.init -> void
+Signal.Bot.Requests.GetGroupExpandedRequest.Number.get -> string!
+Signal.Bot.Requests.GetGroupExpandedRequest.Number.init -> void
+Signal.Bot.Requests.GetGroupsExpandedRequest
+Signal.Bot.Requests.GetGroupsExpandedRequest.Deconstruct(out string! Number) -> void
+Signal.Bot.Requests.GetGroupsExpandedRequest.GetGroupsExpandedRequest(Signal.Bot.Requests.GetGroupsExpandedRequest! original) -> void
+Signal.Bot.Requests.GetGroupsExpandedRequest.GetGroupsExpandedRequest(string! Number) -> void
+Signal.Bot.Requests.GetGroupsExpandedRequest.Number.get -> string!
+Signal.Bot.Requests.GetGroupsExpandedRequest.Number.init -> void
 Signal.Bot.Requests.GetReceivedMessagesRequest.IgnoreAttachments.get -> bool?
 Signal.Bot.Requests.GetReceivedMessagesRequest.IgnoreAttachments.set -> void
 Signal.Bot.Requests.GetReceivedMessagesRequest.IgnoreAvatars.get -> bool?
@@ -61,14 +97,78 @@ Signal.Bot.Requests.IRequest.AddQueryParameters(Signal.Bot.IQueryParameterRegist
 Signal.Bot.Requests.IRequest.ToHttpContent() -> System.Net.Http.HttpContent?
 Signal.Bot.Requests.SearchNumbersRequest.Numbers.get -> string![]?
 Signal.Bot.Requests.SearchNumbersRequest.Numbers.set -> void
+Signal.Bot.Types.ExpandedGroup
+Signal.Bot.Types.ExpandedGroup.Admins.get -> System.Collections.Generic.List<Signal.Bot.Types.GroupMember!>?
+Signal.Bot.Types.ExpandedGroup.Admins.set -> void
+Signal.Bot.Types.ExpandedGroup.Blocked.get -> bool?
+Signal.Bot.Types.ExpandedGroup.Blocked.set -> void
+Signal.Bot.Types.ExpandedGroup.Description.get -> string?
+Signal.Bot.Types.ExpandedGroup.Description.set -> void
+Signal.Bot.Types.ExpandedGroup.ExpandedGroup() -> void
+Signal.Bot.Types.ExpandedGroup.ExpandedGroup(Signal.Bot.Types.ExpandedGroup! original) -> void
+Signal.Bot.Types.ExpandedGroup.Id.get -> string?
+Signal.Bot.Types.ExpandedGroup.Id.set -> void
+Signal.Bot.Types.ExpandedGroup.InternalId.get -> string?
+Signal.Bot.Types.ExpandedGroup.InternalId.set -> void
+Signal.Bot.Types.ExpandedGroup.InviteLink.get -> string?
+Signal.Bot.Types.ExpandedGroup.InviteLink.set -> void
+Signal.Bot.Types.ExpandedGroup.IsMember.get -> bool?
+Signal.Bot.Types.ExpandedGroup.IsMember.set -> void
+Signal.Bot.Types.ExpandedGroup.Members.get -> System.Collections.Generic.List<Signal.Bot.Types.GroupMember!>?
+Signal.Bot.Types.ExpandedGroup.Members.set -> void
+Signal.Bot.Types.ExpandedGroup.Name.get -> string?
+Signal.Bot.Types.ExpandedGroup.Name.set -> void
+Signal.Bot.Types.ExpandedGroup.PendingInvites.get -> System.Collections.Generic.List<Signal.Bot.Types.GroupMember!>?
+Signal.Bot.Types.ExpandedGroup.PendingInvites.set -> void
+Signal.Bot.Types.ExpandedGroup.PendingRequests.get -> System.Collections.Generic.List<Signal.Bot.Types.GroupMember!>?
+Signal.Bot.Types.ExpandedGroup.PendingRequests.set -> void
+Signal.Bot.Types.ExpandedGroup.Permissions.get -> Signal.Bot.Types.GroupPermissions?
+Signal.Bot.Types.ExpandedGroup.Permissions.set -> void
+Signal.Bot.Types.GroupMember
+Signal.Bot.Types.GroupMember.GroupMember() -> void
+Signal.Bot.Types.GroupMember.GroupMember(Signal.Bot.Types.GroupMember! original) -> void
+Signal.Bot.Types.GroupMember.Number.get -> string?
+Signal.Bot.Types.GroupMember.Number.set -> void
+Signal.Bot.Types.GroupMember.Uuid.get -> string?
+Signal.Bot.Types.GroupMember.Uuid.set -> void
+static Signal.Bot.Extensions.AddReactionAsync(this Signal.Bot.ISignalBotClient! client, string! reaction, string! recipient, string! targetAuthor, System.DateTime timestamp, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+*REMOVED*static Signal.Bot.Extensions.AddReactionAsync(this Signal.Bot.ISignalBotClient! client, string! reaction, string! recipient, string! targetAuthor, System.DateTime? timestamp = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+static Signal.Bot.Extensions.GetGroupExpandedAsync(this Signal.Bot.ISignalBotClient! client, string! groupId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Signal.Bot.Types.ExpandedGroup!>!
+static Signal.Bot.Extensions.GetGroupsExpandedAsync(this Signal.Bot.ISignalBotClient! client, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.ICollection<Signal.Bot.Types.ExpandedGroup!>!>!
 static Signal.Bot.Extensions.GetQrCodeLinkAsync(this Signal.Bot.ISignalBotClient! client, string! deviceName, int qrCodeVersion = 10, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<byte[]!>!
 *REMOVED*static Signal.Bot.Extensions.GetQrCodeLinkAsync(this Signal.Bot.ISignalBotClient! client, string! deviceName, int qrCodeVersion = 10, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
-static Signal.Bot.Extensions.RemoveReactionAsync(this Signal.Bot.ISignalBotClient! client, string! reaction, string! recipient, string! targetAuthor, System.DateTime? timestamp = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+static Signal.Bot.Extensions.PinMessageAsync(this Signal.Bot.ISignalBotClient! client, string! groupId, string! targetAuthor, System.DateTime timestamp, int? duration = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+*REMOVED*static Signal.Bot.Extensions.PinMessageAsync(this Signal.Bot.ISignalBotClient! client, string! groupId, string! targetAuthor, System.DateTime? timestamp = null, int? duration = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+static Signal.Bot.Extensions.RemoteDeleteAsync(this Signal.Bot.ISignalBotClient! client, string! recipient, System.DateTime timestamp, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Signal.Bot.Types.Acknowledged!>!
+*REMOVED*static Signal.Bot.Extensions.RemoteDeleteAsync(this Signal.Bot.ISignalBotClient! client, string! recipient, System.DateTime? timestamp = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Signal.Bot.Types.Acknowledged!>!
+static Signal.Bot.Extensions.RemoveReactionAsync(this Signal.Bot.ISignalBotClient! client, string! reaction, string! recipient, string! targetAuthor, System.DateTime timestamp, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 *REMOVED*static Signal.Bot.Extensions.RemoveReactionAsync(this Signal.Bot.ISignalBotClient! client, string! reaction, string! recipient, string! targetAuthor, System.DateTime? timestamp = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+static Signal.Bot.Extensions.SendReceiptAsync(this Signal.Bot.ISignalBotClient! client, string! recipient, System.DateTime timestamp, Signal.Bot.Requests.ReceiptType receiptType = Signal.Bot.Requests.ReceiptType.Read, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+*REMOVED*static Signal.Bot.Extensions.SendReceiptAsync(this Signal.Bot.ISignalBotClient! client, string! recipient, System.DateTime? timestamp = null, Signal.Bot.Requests.ReceiptType receiptType = Signal.Bot.Requests.ReceiptType.Read, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 static Signal.Bot.Extensions.SetTrustModeAsync(this Signal.Bot.ISignalBotClient! client, string! trustMode, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 *REMOVED*static Signal.Bot.Extensions.SetTrustModeAsync(this Signal.Bot.ISignalBotClient! client, string! trustMode, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Signal.Bot.Types.TrustModeSettings!>!
+static Signal.Bot.Extensions.UnpinMessageAsync(this Signal.Bot.ISignalBotClient! client, string! groupId, string! targetAuthor, System.DateTime timestamp, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+*REMOVED*static Signal.Bot.Extensions.UnpinMessageAsync(this Signal.Bot.ISignalBotClient! client, string! groupId, string! targetAuthor, System.DateTime? timestamp = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 static Signal.Bot.Extensions.VerifyNumberAsync(this Signal.Bot.ISignalBotClient! client, string! token, string? pin = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 *REMOVED*static Signal.Bot.Extensions.VerifyNumberAsync(this Signal.Bot.ISignalBotClient! client, string! token, string? pin = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+static Signal.Bot.Requests.GetGroupExpandedRequest.operator !=(Signal.Bot.Requests.GetGroupExpandedRequest? left, Signal.Bot.Requests.GetGroupExpandedRequest? right) -> bool
+static Signal.Bot.Requests.GetGroupExpandedRequest.operator ==(Signal.Bot.Requests.GetGroupExpandedRequest? left, Signal.Bot.Requests.GetGroupExpandedRequest? right) -> bool
+static Signal.Bot.Requests.GetGroupsExpandedRequest.operator !=(Signal.Bot.Requests.GetGroupsExpandedRequest? left, Signal.Bot.Requests.GetGroupsExpandedRequest? right) -> bool
+static Signal.Bot.Requests.GetGroupsExpandedRequest.operator ==(Signal.Bot.Requests.GetGroupsExpandedRequest? left, Signal.Bot.Requests.GetGroupsExpandedRequest? right) -> bool
+static Signal.Bot.Types.ExpandedGroup.operator !=(Signal.Bot.Types.ExpandedGroup? left, Signal.Bot.Types.ExpandedGroup? right) -> bool
+static Signal.Bot.Types.ExpandedGroup.operator ==(Signal.Bot.Types.ExpandedGroup? left, Signal.Bot.Types.ExpandedGroup? right) -> bool
+static Signal.Bot.Types.GroupMember.operator !=(Signal.Bot.Types.GroupMember? left, Signal.Bot.Types.GroupMember? right) -> bool
+static Signal.Bot.Types.GroupMember.operator ==(Signal.Bot.Types.GroupMember? left, Signal.Bot.Types.GroupMember? right) -> bool
+virtual Signal.Bot.Requests.GetGroupExpandedRequest.Equals(Signal.Bot.Requests.GetGroupExpandedRequest? other) -> bool
+virtual Signal.Bot.Requests.GetGroupsExpandedRequest.Equals(Signal.Bot.Requests.GetGroupsExpandedRequest? other) -> bool
 virtual Signal.Bot.Requests.RequestBase.AddQueryParameters(Signal.Bot.IQueryParameterRegistry! registry) -> void
 *REMOVED*virtual Signal.Bot.Requests.RequestBase.ToHttpContent() -> System.Net.Http.HttpContent!
 virtual Signal.Bot.Requests.RequestBase.ToHttpContent() -> System.Net.Http.HttpContent?
+virtual Signal.Bot.Types.ExpandedGroup.<Clone>$() -> Signal.Bot.Types.ExpandedGroup!
+virtual Signal.Bot.Types.ExpandedGroup.EqualityContract.get -> System.Type!
+virtual Signal.Bot.Types.ExpandedGroup.Equals(Signal.Bot.Types.ExpandedGroup? other) -> bool
+virtual Signal.Bot.Types.ExpandedGroup.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual Signal.Bot.Types.GroupMember.<Clone>$() -> Signal.Bot.Types.GroupMember!
+virtual Signal.Bot.Types.GroupMember.EqualityContract.get -> System.Type!
+virtual Signal.Bot.Types.GroupMember.Equals(Signal.Bot.Types.GroupMember? other) -> bool
+virtual Signal.Bot.Types.GroupMember.PrintMembers(System.Text.StringBuilder! builder) -> bool

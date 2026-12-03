@@ -27,8 +27,8 @@ public record RemoveReactionRequest([property: JsonIgnore] string Number) : Requ
     public string? TargetAuthor { get; set; }
 
     /// <summary>
-    /// Gets or sets the timestamp of the message that was reacted to. Defaults to current UTC time.
+    /// Gets or sets the timestamp of the message that was reacted to. It identifies the target message, so the caller must supply it.
     /// </summary>
     [JsonPropertyName("timestamp")]
-    public DateTime Timestamp { get; set; } = DateTime.UtcNow;
+    public required DateTime Timestamp { get; set; }
 }

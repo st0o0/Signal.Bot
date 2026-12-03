@@ -10,7 +10,7 @@ public class ReactionTests : BotTestBase
     {
         SetupResponse();
 
-        await _client.AddReactionAsync("👍", "+100", "+100", cancellationToken: TestContext.Current.CancellationToken);
+        await _client.AddReactionAsync("👍", "+100", "+100", new DateTime(2025, 1, 15, 10, 30, 0, DateTimeKind.Utc), cancellationToken: TestContext.Current.CancellationToken);
 
         await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
@@ -20,7 +20,8 @@ public class ReactionTests : BotTestBase
     {
         SetupResponse(System.Net.HttpStatusCode.NoContent);
 
-        await _client.RemoveReactionAsync("👍", "+100", "+100", cancellationToken: TestContext.Current.CancellationToken);
+        await _client.RemoveReactionAsync("👍", "+100", "+100",
+            new DateTime(2025, 1, 15, 10, 30, 0, DateTimeKind.Utc), cancellationToken: TestContext.Current.CancellationToken);
 
         await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }

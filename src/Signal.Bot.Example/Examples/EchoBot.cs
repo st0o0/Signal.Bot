@@ -5,6 +5,8 @@ namespace Signal.Bot.Example.Examples;
 public static class EchoBotProgramm
 {
     #region EchoBot
+    private static readonly TimeProvider _timeProvider = TimeProvider.System;
+
     public static void Main(string[] args)
     {
         // Configuration
@@ -56,7 +58,7 @@ public static class EchoBotProgramm
         var sender = message.Envelope?.SourceNumber ?? string.Empty;
 
         // Log received message
-        Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] From {sender}: {text}");
+        Console.WriteLine($"[{_timeProvider.GetLocalNow():HH:mm:ss}] From {sender}: {text}");
 
         // Echo back with a prefix
         var echoMessage = $"You said: {text}";
@@ -67,7 +69,7 @@ public static class EchoBotProgramm
             await client.SendMessageAsync(builder => builder.WithMessage(echoMessage).WithRecipient(sender),
                 cancellationToken: token);
 
-            Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] Echoed back to {sender}");
+            Console.WriteLine($"[{_timeProvider.GetLocalNow():HH:mm:ss}] Echoed back to {sender}");
         }
         catch (Exception ex)
         {

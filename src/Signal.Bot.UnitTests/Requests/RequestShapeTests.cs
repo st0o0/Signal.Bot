@@ -24,6 +24,15 @@ public class RequestShapeTests
         .Select(p => p.Name!)
         .ToHashSet();
 
+    /// <summary>
+    /// Requests that always send a fixed query parameter and therefore have no property for it.
+    /// </summary>
+    private static readonly Dictionary<Type, string> FixedQueryStrings = new()
+    {
+        [typeof(GetGroupsExpandedRequest)] = "?expand=true",
+        [typeof(GetGroupExpandedRequest)] = "?expand=true"
+    };
+
     private static object CreateRequest(Type type)
     {
         var constructor = type.GetConstructors()
@@ -131,7 +140,8 @@ public class RequestShapeTests
             {
                 var emptyRegistry = new QueryParameterRegistry();
                 ((IRequest)CreateRequest(type)).AddQueryParameters(emptyRegistry);
-                if (emptyRegistry.Build().Length != 0)
+                var expected = FixedQueryStrings.GetValueOrDefault(type, string.Empty);
+                if (emptyRegistry.Build() != expected)
                 {
                     problems.Add($"{type.Name}: writes query parameters without a [QueryParameter] property");
                 }
@@ -160,6 +170,21 @@ public class RequestShapeTests
 
         Assert.Empty(problems);
         Assert.Equal(6, queryRequestCount);
+    }
+
+    [Fact]
+    public void NoRequest_HasARouteThatStartsWithASlash()
+    {
+        var requestTypes = RequestTypes();
+        Assert.NotEmpty(requestTypes);
+
+        var offenders = requestTypes
+            .Select(t => (Type: t.Name, Route: ((IRequest)CreateRequest(t)).MethodName))
+            .Where(x => x.Route.StartsWith('/'))
+            .Select(x => $"{x.Type}: {x.Route}")
+            .ToList();
+
+        Assert.Empty(offenders);
     }
 
     [Fact]

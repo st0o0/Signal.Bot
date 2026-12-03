@@ -7,6 +7,7 @@ public static class CommandBot
     #region CommandBot
     private static SignalBotClient _client;
     private static string _botNumber = string.Empty;
+    private static readonly TimeProvider _timeProvider = TimeProvider.System;
 
     public static void Main(string[] args)
     {
@@ -53,7 +54,7 @@ public static class CommandBot
         var command = parts[0].ToLower();
         var args = parts.Length > 1 ? parts[1] : string.Empty;
 
-        Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] Command from {sender}: {command}");
+        Console.WriteLine($"[{_timeProvider.GetLocalNow():HH:mm:ss}] Command from {sender}: {command}");
 
         // Route to appropriate handler
         await (command switch
@@ -106,13 +107,13 @@ public static class CommandBot
 
     public static async Task HandleTime(string sender, CancellationToken ct)
     {
-        var message = $"🕐 Current time: {DateTime.Now:HH:mm:ss}";
+        var message = $"🕐 Current time: {_timeProvider.GetLocalNow():HH:mm:ss}";
         await SendMessage(sender, message, ct);
     }
 
     public static async Task HandleDate(string sender, CancellationToken ct)
     {
-        var message = $"📅 Today is: {DateTime.Now:dddd, MMMM dd, yyyy}";
+        var message = $"📅 Today is: {_timeProvider.GetLocalNow():dddd, MMMM dd, yyyy}";
         await SendMessage(sender, message, ct);
     }
 
@@ -129,11 +130,11 @@ public static class CommandBot
 
     public static async Task HandlePing(string sender, CancellationToken ct)
     {
-        var startTime = DateTime.UtcNow;
+        var startTime = _timeProvider.GetTimestamp();
 
         await SendMessage(sender, "🏓 Pong!", ct);
 
-        var latency = (DateTime.UtcNow - startTime).TotalMilliseconds;
+        var latency = _timeProvider.GetElapsedTime(startTime).TotalMilliseconds;
         Console.WriteLine($"Ping latency: {latency:F0}ms");
     }
 
@@ -152,11 +153,11 @@ public static class CommandBot
         await SendMessage(sender, message, ct);
     }
 
-    private static readonly DateTime _startTime = DateTime.Now;
+    private static readonly long _startTime = _timeProvider.GetTimestamp();
 
     public static async Task HandleUptime(string sender, CancellationToken ct)
     {
-        var uptime = DateTime.Now - _startTime;
+        var uptime = _timeProvider.GetElapsedTime(_startTime);
         var message = $"⏱ Bot uptime: {uptime.Days}d {uptime.Hours}h {uptime.Minutes}m {uptime.Seconds}s";
 
         await SendMessage(sender, message, ct);

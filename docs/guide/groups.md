@@ -18,6 +18,15 @@ Get all groups the bot is a member of:
 
 <<< ./../../src/Signal.Bot.Example/Guide/Groups.cs#ListingGroups{csharp}
 
+### With Member Details
+
+`GetGroupsAsync` and `GetGroupAsync` return members, admins and pending lists as plain identifier strings.
+`GetGroupsExpandedAsync` and `GetGroupExpandedAsync` ask the server for `expand=true` and return
+`ExpandedGroup` objects whose lists contain `GroupMember` objects with `Number` and `Uuid`
+(`Number` is empty for members that are known only by their UUID):
+
+<<< ./../../src/Signal.Bot.Example/Guide/Groups.cs#ListingGroupsExpanded{csharp}
+
 ## Getting Group Details
 
 Retrieve detailed information about a specific group:
