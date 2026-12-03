@@ -10,9 +10,9 @@ public class GroupTests : BotTestBase
     {
         SetupJsonResponse("[]");
 
-        _ = await Client.GetGroupsAsync(cancellationToken: TestContext.Current.CancellationToken);
+        _ = await _client.GetGroupsAsync(cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 
     [Fact(Timeout = 5000)]
@@ -20,9 +20,9 @@ public class GroupTests : BotTestBase
     {
         SetupJsonResponse();
 
-        _ = await Client.CreateGroupAsync(_ => { }, cancellationToken: TestContext.Current.CancellationToken);
+        _ = await _client.CreateGroupAsync(_ => { }, cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 
     [Fact(Timeout = 5000)]
@@ -30,9 +30,9 @@ public class GroupTests : BotTestBase
     {
         SetupJsonResponse();
 
-        _ = await Client.GetGroupAsync("group-id", cancellationToken: TestContext.Current.CancellationToken);
+        _ = await _client.GetGroupAsync("group-id", cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 
     [Fact(Timeout = 5000)]
@@ -40,9 +40,9 @@ public class GroupTests : BotTestBase
     {
         SetupResponse();
 
-        await Client.UpdateGroupAsync("group-id", _ => { }, cancellationToken: TestContext.Current.CancellationToken);
+        await _client.UpdateGroupAsync("group-id", _ => { }, cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 
     [Fact(Timeout = 5000)]
@@ -50,9 +50,9 @@ public class GroupTests : BotTestBase
     {
         SetupResponse();
 
-        await Client.RemoveGroupAsync("group-id", cancellationToken: TestContext.Current.CancellationToken);
+        await _client.RemoveGroupAsync("group-id", cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 
     [Fact(Timeout = 5000)]
@@ -60,9 +60,9 @@ public class GroupTests : BotTestBase
     {
         SetupResponse();
 
-        await Client.AddGroupAdminAsync("group-id", ["+100"], cancellationToken: TestContext.Current.CancellationToken);
+        await _client.AddGroupAdminAsync("group-id", ["+100"], cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 
     [Fact(Timeout = 5000)]
@@ -70,9 +70,9 @@ public class GroupTests : BotTestBase
     {
         SetupResponse();
 
-        await Client.RemoveGroupAdminAsync("group-id", ["+100"], cancellationToken: TestContext.Current.CancellationToken);
+        await _client.RemoveGroupAdminAsync("group-id", ["+100"], cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 
     [Fact(Timeout = 5000)]
@@ -80,9 +80,9 @@ public class GroupTests : BotTestBase
     {
         SetupResponse();
 
-        await Client.BlockGroupAsync("group-id", cancellationToken: TestContext.Current.CancellationToken);
+        await _client.BlockGroupAsync("group-id", cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 
     [Fact(Timeout = 5000)]
@@ -90,9 +90,9 @@ public class GroupTests : BotTestBase
     {
         SetupResponse();
 
-        await Client.JoinGroupAsync("group-id", cancellationToken: TestContext.Current.CancellationToken);
+        await _client.JoinGroupAsync("group-id", cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 
     [Fact(Timeout = 5000)]
@@ -100,9 +100,9 @@ public class GroupTests : BotTestBase
     {
         SetupResponse();
 
-        await Client.AddGroupMemberAsync("group-id", ["+100"], cancellationToken: TestContext.Current.CancellationToken);
+        await _client.AddGroupMemberAsync("group-id", ["+100"], cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 
     [Fact(Timeout = 5000)]
@@ -110,9 +110,9 @@ public class GroupTests : BotTestBase
     {
         SetupResponse();
 
-        await Client.RemoveGroupMemberAsync("group-id", ["+100"], cancellationToken: TestContext.Current.CancellationToken);
+        await _client.RemoveGroupMemberAsync("group-id", ["+100"], cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 
     [Fact(Timeout = 5000)]
@@ -120,9 +120,9 @@ public class GroupTests : BotTestBase
     {
         SetupResponse();
 
-        await Client.QuitGroupAsync("group-id", cancellationToken: TestContext.Current.CancellationToken);
+        await _client.QuitGroupAsync("group-id", cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 }
 

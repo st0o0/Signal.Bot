@@ -10,9 +10,9 @@ public class IdentityTests : BotTestBase
     {
         SetupJsonResponse("[]");
 
-        _ = await Client.GetIdentitiesAsync(cancellationToken: TestContext.Current.CancellationToken);
+        _ = await _client.GetIdentitiesAsync(cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 
     [Fact(Timeout = 5000)]
@@ -20,9 +20,9 @@ public class IdentityTests : BotTestBase
     {
         SetupResponse();
 
-        await Client.TrustIdentityAsync("+1234567890", cancellationToken: TestContext.Current.CancellationToken);
+        await _client.TrustIdentityAsync("+1234567890", cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 }
 

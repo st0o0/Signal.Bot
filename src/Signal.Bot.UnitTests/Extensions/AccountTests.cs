@@ -10,9 +10,9 @@ public class AccountTests : BotTestBase
     {
         SetupResponse();
 
-        await Client.UpdateAccountSettingsAsync(cancellationToken: TestContext.Current.CancellationToken);
+        await _client.UpdateAccountSettingsAsync(cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 
     [Fact(Timeout = 5000)]
@@ -20,10 +20,10 @@ public class AccountTests : BotTestBase
     {
         SetupResponse();
 
-        await Client.UpdateAccountSettingsAsync(discoverableByNumber: false,
+        await _client.UpdateAccountSettingsAsync(discoverableByNumber: false,
             cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 
     [Fact(Timeout = 5000)]
@@ -31,9 +31,9 @@ public class AccountTests : BotTestBase
     {
         SetupJsonResponse("[]");
 
-        _ = await Client.GetAccountsAsync(cancellationToken: TestContext.Current.CancellationToken);
+        _ = await _client.GetAccountsAsync(cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 
     [Fact(Timeout = 5000)]
@@ -41,8 +41,8 @@ public class AccountTests : BotTestBase
     {
         SetupResponse();
 
-        await Client.RateLimitChallengeAsync("challenge", "captcha", cancellationToken: TestContext.Current.CancellationToken);
+        await _client.RateLimitChallengeAsync("challenge", "captcha", cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 }

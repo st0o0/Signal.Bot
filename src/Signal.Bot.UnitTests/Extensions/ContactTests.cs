@@ -10,9 +10,9 @@ public class ContactTests : BotTestBase
     {
         SetupJsonResponse("[]");
 
-        _ = await Client.GetContactsAsync(cancellationToken: TestContext.Current.CancellationToken);
+        _ = await _client.GetContactsAsync(cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 
     [Fact(Timeout = 5000)]
@@ -20,9 +20,9 @@ public class ContactTests : BotTestBase
     {
         SetupResponse();
 
-        await Client.UpdateContactAsync("+199", cancellationToken: TestContext.Current.CancellationToken);
+        await _client.UpdateContactAsync("+199", cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 
     [Fact(Timeout = 5000)]
@@ -30,9 +30,9 @@ public class ContactTests : BotTestBase
     {
         SetupResponse();
 
-        await Client.SyncContactsAsync(cancellationToken: TestContext.Current.CancellationToken);
+        await _client.SyncContactsAsync(cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 
     [Fact(Timeout = 5000)]
@@ -40,9 +40,9 @@ public class ContactTests : BotTestBase
     {
         SetupJsonResponse();
 
-        _ = await Client.GetContactAsync("contact-id", cancellationToken: TestContext.Current.CancellationToken);
+        _ = await _client.GetContactAsync("contact-id", cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 }
 

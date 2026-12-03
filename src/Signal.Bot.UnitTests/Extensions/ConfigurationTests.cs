@@ -10,9 +10,9 @@ public class ConfigurationTests : BotTestBase
     {
         SetupJsonResponse();
 
-        await Client.GetConfigurationAsync(cancellationToken: TestContext.Current.CancellationToken);
+        await _client.GetConfigurationAsync(cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 
     [Fact(Timeout = 5000)]
@@ -20,9 +20,9 @@ public class ConfigurationTests : BotTestBase
     {
         SetupResponse();
 
-        await Client.SetConfigurationAsync("info", cancellationToken: TestContext.Current.CancellationToken);
+        await _client.SetConfigurationAsync("info", cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 }
 

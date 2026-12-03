@@ -14,7 +14,7 @@ public class ContactExtendedTests : IntegrationTestBase
     public async Task SyncContacts_ShouldSucceed()
     {
         // Arrange
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath(path => path.Contains("/contacts") && path.EndsWith("/sync"))
                 .UsingPost())
@@ -22,10 +22,10 @@ public class ContactExtendedTests : IntegrationTestBase
                 .WithStatusCode(HttpStatusCode.OK));
 
         // Act
-        await Client.SyncContactsAsync(cancellationToken: TestContext.Current.CancellationToken);
+        await _client.SyncContactsAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Single(MockServer.LogEntries);
+        Assert.Single(_mockServer.LogEntries);
     }
 
     [Fact(Timeout = 5000)]
@@ -34,7 +34,7 @@ public class ContactExtendedTests : IntegrationTestBase
         // Arrange
         var contact = new Contact { Number = RecipientNumber, Name = "Test User" };
         var json = JsonSerializer.Serialize(contact, JsonBotAPI.Options);
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath(path => path.Contains("/contacts") && !path.Contains("/sync") && !path.Contains("/avatar"))
                 .UsingGet())
@@ -44,7 +44,7 @@ public class ContactExtendedTests : IntegrationTestBase
                 .WithBody(json));
 
         // Act
-        var result = await Client.GetContactAsync(RecipientNumber,
+        var result = await _client.GetContactAsync(RecipientNumber,
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
@@ -60,7 +60,7 @@ public class ContactExtendedTests : IntegrationTestBase
         // Arrange
         const string contactUuid = "uuid-123-456";
         var avatarData = new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 };
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath(path => path.Contains("/contacts") && path.Contains(contactUuid) && path.EndsWith("/avatar"))
                 .UsingGet())
@@ -69,7 +69,7 @@ public class ContactExtendedTests : IntegrationTestBase
                 .WithBody(avatarData));
 
         // Act
-        var result = await Client.GetContactAvatarAsync(contactUuid,
+        var result = await _client.GetContactAvatarAsync(contactUuid,
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert

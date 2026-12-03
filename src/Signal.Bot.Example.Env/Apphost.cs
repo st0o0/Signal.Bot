@@ -10,7 +10,7 @@ var signalCli = builder
     .WithVolume(name: "signal-data", target: "/home/.local/share/signal-cli");
 
 var signalClient = builder
-    .AddProject<Projects.Signal_Bot_Example>("signal-bot-example")
+    .AddDotnetProject("signal-bot-example", "../Signal.Bot.Example/Signal.Bot.Example.csproj")
     .WithEnvironment("NUMBER", number)
     .WaitFor(signalCli);
 

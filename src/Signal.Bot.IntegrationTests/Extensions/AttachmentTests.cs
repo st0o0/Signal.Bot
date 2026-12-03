@@ -12,7 +12,7 @@ public class AttachmentTests : IntegrationTestBase
     {
         // Arrange
         var attachmentIds = new[] { "id1", "id2" };
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath("/v1/attachments")
                 .UsingGet())
@@ -21,7 +21,7 @@ public class AttachmentTests : IntegrationTestBase
                 .WithBodyAsJson(attachmentIds));
 
         // Act
-        var result = await Client.GetAttachmentsAsync(cancellationToken: TestContext.Current.CancellationToken);
+        var result = await _client.GetAttachmentsAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(2, result.Count);
@@ -35,7 +35,7 @@ public class AttachmentTests : IntegrationTestBase
         // Arrange
         const string attachmentId = "test-id";
         var content = "test content"u8.ToArray();
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath($"/v1/attachments/{attachmentId}")
                 .UsingGet())
@@ -44,7 +44,7 @@ public class AttachmentTests : IntegrationTestBase
                 .WithBody(content));
 
         // Act
-        var result = await Client.GetAttachmentAsync(attachmentId, cancellationToken: TestContext.Current.CancellationToken);
+        var result = await _client.GetAttachmentAsync(attachmentId, cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(content, result);
@@ -55,7 +55,7 @@ public class AttachmentTests : IntegrationTestBase
     {
         // Arrange
         const string attachmentId = "test-id";
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath($"/v1/attachments/{attachmentId}")
                 .UsingDelete())
@@ -63,9 +63,9 @@ public class AttachmentTests : IntegrationTestBase
                 .WithStatusCode(HttpStatusCode.NoContent));
 
         // Act
-        await Client.RemoveAttachmentAsync(attachmentId, cancellationToken: TestContext.Current.CancellationToken);
+        await _client.RemoveAttachmentAsync(attachmentId, cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Single(MockServer.LogEntries);
+        Assert.Single(_mockServer.LogEntries);
     }
 }

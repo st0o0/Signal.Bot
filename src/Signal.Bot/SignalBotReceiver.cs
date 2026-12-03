@@ -1,10 +1,10 @@
 using System.Net.WebSockets;
-using R3;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.IO;
+using R3;
 using Signal.Bot.Internal;
 using Signal.Bot.Serialization;
 using WebSocket.Rx;
@@ -14,7 +14,7 @@ namespace Signal.Bot;
 
 internal sealed class SignalBotReceiver : IAsyncDisposable
 {
-    private static readonly Lazy<RecyclableMemoryStreamManager> StreamManager = new(() =>
+    private static readonly Lazy<RecyclableMemoryStreamManager> _streamManager = new(() =>
         new RecyclableMemoryStreamManager(new RecyclableMemoryStreamManager.Options
         {
             BlockSize = 1024, // 1KB blocks
@@ -66,7 +66,7 @@ internal sealed class SignalBotReceiver : IAsyncDisposable
         var baseUrl = $"{ConvertToWebSocketUrl(_client.BaseUrl)}/v1/receive/{_client.Number}";
         var uri = new Uri(baseUrl + options.AsQueryParameter().Build());
 
-        _websocketClient ??= new ReactiveWebSocketClient(uri, memoryStreamManager: StreamManager.Value)
+        _websocketClient ??= new ReactiveWebSocketClient(uri, memoryStreamManager: _streamManager.Value)
         {
             ConnectTimeout = TimeSpan.FromSeconds(30),
             KeepAliveInterval = TimeSpan.FromSeconds(30),

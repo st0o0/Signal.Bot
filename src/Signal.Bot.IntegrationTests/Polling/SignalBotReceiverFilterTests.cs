@@ -16,7 +16,7 @@ public class SignalBotReceiverFilterTests : ReceiverIntegrationTestBase
         var receivedMessages = new ConcurrentBag<ReceivedMessage>();
         var dataMessageTcs = new TaskCompletionSource<bool>();
 
-        MockHandler.HandleAsync(
+        _mockHandler.HandleAsync(
                 Arg.Any<ISignalBotClient>(),
                 Arg.Any<ReceivedMessage>(),
                 Arg.Any<CancellationToken>())
@@ -31,16 +31,16 @@ public class SignalBotReceiverFilterTests : ReceiverIntegrationTestBase
                 }
             });
 
-        await TestServer.StartAsync(TestContext.Current.CancellationToken);
-        var receiver = new SignalBotReceiver(MockClient);
+        await _testServer.StartAsync(TestContext.Current.CancellationToken);
+        var receiver = new SignalBotReceiver(_mockClient);
         await receiver.StartReceivingAsync(
-            MockHandler,
+            _mockHandler,
             options => options.WithIgnoreReceipt(),
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Act
-        await TestServer.SendMessageAsync(JsonSerializer.Serialize(CreateTestReceiptMessage(), JsonBotAPI.Options));
-        await TestServer.SendMessageAsync(JsonSerializer.Serialize(CreateTestReceivedMessage("Normal message"),
+        await _testServer.SendMessageAsync(JsonSerializer.Serialize(CreateTestReceiptMessage(), JsonBotAPI.Options));
+        await _testServer.SendMessageAsync(JsonSerializer.Serialize(CreateTestReceivedMessage("Normal message"),
             JsonBotAPI.Options));
 
         // Assert
@@ -60,7 +60,7 @@ public class SignalBotReceiverFilterTests : ReceiverIntegrationTestBase
         var receivedMessages = new ConcurrentBag<ReceivedMessage>();
         var dataMessageTcs = new TaskCompletionSource<bool>();
 
-        MockHandler.HandleAsync(
+        _mockHandler.HandleAsync(
                 Arg.Any<ISignalBotClient>(),
                 Arg.Any<ReceivedMessage>(),
                 Arg.Any<CancellationToken>())
@@ -75,16 +75,16 @@ public class SignalBotReceiverFilterTests : ReceiverIntegrationTestBase
                 }
             });
 
-        await TestServer.StartAsync(TestContext.Current.CancellationToken);
-        var receiver = new SignalBotReceiver(MockClient);
+        await _testServer.StartAsync(TestContext.Current.CancellationToken);
+        var receiver = new SignalBotReceiver(_mockClient);
         await receiver.StartReceivingAsync(
-            MockHandler,
+            _mockHandler,
             options => options.WithIgnoreTyping(),
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Act
-        await TestServer.SendMessageAsync(JsonSerializer.Serialize(CreateTestTypingMessage(), JsonBotAPI.Options));
-        await TestServer.SendMessageAsync(JsonSerializer.Serialize(CreateTestReceivedMessage("Normal message"),
+        await _testServer.SendMessageAsync(JsonSerializer.Serialize(CreateTestTypingMessage(), JsonBotAPI.Options));
+        await _testServer.SendMessageAsync(JsonSerializer.Serialize(CreateTestReceivedMessage("Normal message"),
             JsonBotAPI.Options));
 
         // Assert
@@ -104,7 +104,7 @@ public class SignalBotReceiverFilterTests : ReceiverIntegrationTestBase
         var receivedMessages = new ConcurrentBag<ReceivedMessage>();
         var dataMessageTcs = new TaskCompletionSource<bool>();
 
-        MockHandler.HandleAsync(
+        _mockHandler.HandleAsync(
                 Arg.Any<ISignalBotClient>(),
                 Arg.Any<ReceivedMessage>(),
                 Arg.Any<CancellationToken>())
@@ -119,16 +119,16 @@ public class SignalBotReceiverFilterTests : ReceiverIntegrationTestBase
                 }
             });
 
-        await TestServer.StartAsync(TestContext.Current.CancellationToken);
-        var receiver = new SignalBotReceiver(MockClient);
+        await _testServer.StartAsync(TestContext.Current.CancellationToken);
+        var receiver = new SignalBotReceiver(_mockClient);
         await receiver.StartReceivingAsync(
-            MockHandler,
+            _mockHandler,
             options => options.WithIgnoreSync(),
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Act
-        await TestServer.SendMessageAsync(JsonSerializer.Serialize(CreateTestSyncMessage(), JsonBotAPI.Options));
-        await TestServer.SendMessageAsync(JsonSerializer.Serialize(CreateTestReceivedMessage("Normal message"),
+        await _testServer.SendMessageAsync(JsonSerializer.Serialize(CreateTestSyncMessage(), JsonBotAPI.Options));
+        await _testServer.SendMessageAsync(JsonSerializer.Serialize(CreateTestReceivedMessage("Normal message"),
             JsonBotAPI.Options));
 
         // Assert
@@ -148,7 +148,7 @@ public class SignalBotReceiverFilterTests : ReceiverIntegrationTestBase
         var receivedMessages = new ConcurrentBag<ReceivedMessage>();
         var dataMessageTcs = new TaskCompletionSource<bool>();
 
-        MockHandler.HandleAsync(
+        _mockHandler.HandleAsync(
                 Arg.Any<ISignalBotClient>(),
                 Arg.Any<ReceivedMessage>(),
                 Arg.Any<CancellationToken>())
@@ -163,18 +163,18 @@ public class SignalBotReceiverFilterTests : ReceiverIntegrationTestBase
                 }
             });
 
-        await TestServer.StartAsync(TestContext.Current.CancellationToken);
-        var receiver = new SignalBotReceiver(MockClient);
+        await _testServer.StartAsync(TestContext.Current.CancellationToken);
+        var receiver = new SignalBotReceiver(_mockClient);
         await receiver.StartReceivingAsync(
-            MockHandler,
+            _mockHandler,
             options => options.WithIgnoreTyping().WithIgnoreSync().WithIgnoreReceipt(),
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Act
-        await TestServer.SendMessageAsync(JsonSerializer.Serialize(CreateTestReceiptMessage(), JsonBotAPI.Options));
-        await TestServer.SendMessageAsync(JsonSerializer.Serialize(CreateTestTypingMessage(), JsonBotAPI.Options));
-        await TestServer.SendMessageAsync(JsonSerializer.Serialize(CreateTestSyncMessage(), JsonBotAPI.Options));
-        await TestServer.SendMessageAsync(JsonSerializer.Serialize(CreateTestReceivedMessage("Data message"),
+        await _testServer.SendMessageAsync(JsonSerializer.Serialize(CreateTestReceiptMessage(), JsonBotAPI.Options));
+        await _testServer.SendMessageAsync(JsonSerializer.Serialize(CreateTestTypingMessage(), JsonBotAPI.Options));
+        await _testServer.SendMessageAsync(JsonSerializer.Serialize(CreateTestSyncMessage(), JsonBotAPI.Options));
+        await _testServer.SendMessageAsync(JsonSerializer.Serialize(CreateTestReceivedMessage("Data message"),
             JsonBotAPI.Options));
 
         // Assert
@@ -194,7 +194,7 @@ public class SignalBotReceiverFilterTests : ReceiverIntegrationTestBase
         var messageCount = 0;
         var allMessagesReceivedTcs = new TaskCompletionSource<bool>();
 
-        MockHandler.HandleAsync(
+        _mockHandler.HandleAsync(
                 Arg.Any<ISignalBotClient>(),
                 Arg.Any<ReceivedMessage>(),
                 Arg.Any<CancellationToken>())
@@ -207,18 +207,18 @@ public class SignalBotReceiverFilterTests : ReceiverIntegrationTestBase
                 }
             });
 
-        await TestServer.StartAsync(TestContext.Current.CancellationToken);
-        var receiver = new SignalBotReceiver(MockClient);
+        await _testServer.StartAsync(TestContext.Current.CancellationToken);
+        var receiver = new SignalBotReceiver(_mockClient);
         await receiver.StartReceivingAsync(
-            MockHandler,
+            _mockHandler,
             builder => builder.WithIgnoreReceipt(false).WithIgnoreSync(false).WithIgnoreTyping(false),
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Act
-        await TestServer.SendMessageAsync(JsonSerializer.Serialize(CreateTestReceiptMessage(), JsonBotAPI.Options));
-        await TestServer.SendMessageAsync(JsonSerializer.Serialize(CreateTestTypingMessage(), JsonBotAPI.Options));
-        await TestServer.SendMessageAsync(JsonSerializer.Serialize(CreateTestSyncMessage(), JsonBotAPI.Options));
-        await TestServer.SendMessageAsync(JsonSerializer.Serialize(CreateTestReceivedMessage("Data message"),
+        await _testServer.SendMessageAsync(JsonSerializer.Serialize(CreateTestReceiptMessage(), JsonBotAPI.Options));
+        await _testServer.SendMessageAsync(JsonSerializer.Serialize(CreateTestTypingMessage(), JsonBotAPI.Options));
+        await _testServer.SendMessageAsync(JsonSerializer.Serialize(CreateTestSyncMessage(), JsonBotAPI.Options));
+        await _testServer.SendMessageAsync(JsonSerializer.Serialize(CreateTestReceivedMessage("Data message"),
             JsonBotAPI.Options));
 
         // Assert

@@ -1,5 +1,5 @@
-using Signal.Bot.Types;
 using R3;
+using Signal.Bot.Types;
 
 namespace Signal.Bot.Example;
 

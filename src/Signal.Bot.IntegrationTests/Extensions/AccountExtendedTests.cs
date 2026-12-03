@@ -11,7 +11,7 @@ public class AccountExtendedTests : IntegrationTestBase
     public async Task RemovePin_ShouldSucceed()
     {
         // Arrange
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath(path => path.Contains("/accounts") && path.EndsWith("/pin"))
                 .UsingDelete())
@@ -19,17 +19,17 @@ public class AccountExtendedTests : IntegrationTestBase
                 .WithStatusCode(HttpStatusCode.OK));
 
         // Act
-        await Client.RemovePinAsync(cancellationToken: TestContext.Current.CancellationToken);
+        await _client.RemovePinAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Single(MockServer.LogEntries);
+        Assert.Single(_mockServer.LogEntries);
     }
 
     [Fact(Timeout = 5000)]
     public async Task RateLimitChallenge_ShouldSucceed()
     {
         // Arrange
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath(path => path.Contains("/accounts") && path.Contains("/rate-limit-challenge"))
                 .UsingPost())
@@ -37,18 +37,18 @@ public class AccountExtendedTests : IntegrationTestBase
                 .WithStatusCode(HttpStatusCode.OK));
 
         // Act
-        await Client.RateLimitChallengeAsync("challenge-token", "captcha-value",
+        await _client.RateLimitChallengeAsync("challenge-token", "captcha-value",
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Single(MockServer.LogEntries);
+        Assert.Single(_mockServer.LogEntries);
     }
 
     [Fact(Timeout = 5000)]
     public async Task UpdateAccountSettings_ShouldSucceed()
     {
         // Arrange
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath(path => path.Contains("/accounts") && path.EndsWith("/settings"))
                 .UsingPut())
@@ -56,18 +56,18 @@ public class AccountExtendedTests : IntegrationTestBase
                 .WithStatusCode(HttpStatusCode.OK));
 
         // Act
-        await Client.UpdateAccountSettingsAsync(discoverableByNumber: false, shareNumber: false,
+        await _client.UpdateAccountSettingsAsync(discoverableByNumber: false, shareNumber: false,
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Single(MockServer.LogEntries);
+        Assert.Single(_mockServer.LogEntries);
     }
 
     [Fact(Timeout = 5000)]
     public async Task RemoveUsername_ShouldSucceed()
     {
         // Arrange
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath(path => path.Contains("/accounts") && path.EndsWith("/username"))
                 .UsingDelete())
@@ -77,9 +77,9 @@ public class AccountExtendedTests : IntegrationTestBase
                 .WithBody("{}"));
 
         // Act
-        await Client.RemoveUsernameAsync(cancellationToken: TestContext.Current.CancellationToken);
+        await _client.RemoveUsernameAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Single(MockServer.LogEntries);
+        Assert.Single(_mockServer.LogEntries);
     }
 }

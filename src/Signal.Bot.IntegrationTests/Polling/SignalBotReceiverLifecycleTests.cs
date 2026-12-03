@@ -17,7 +17,7 @@ public class SignalBotReceiverLifecycleTests : ReceiverIntegrationTestBase
         var processedAfterCancel = false;
         var firstMessageTcs = new TaskCompletionSource<bool>();
 
-        MockHandler.HandleAsync(
+        _mockHandler.HandleAsync(
                 Arg.Any<ISignalBotClient>(),
                 Arg.Any<ReceivedMessage>(),
                 Arg.Any<CancellationToken>())
@@ -36,18 +36,18 @@ public class SignalBotReceiverLifecycleTests : ReceiverIntegrationTestBase
                 return Task.CompletedTask;
             });
 
-        await TestServer.StartAsync(TestContext.Current.CancellationToken);
-        var receiver = new SignalBotReceiver(MockClient);
-        await receiver.StartReceivingAsync(MockHandler, cancellationToken: cts.Token);
+        await _testServer.StartAsync(TestContext.Current.CancellationToken);
+        var receiver = new SignalBotReceiver(_mockClient);
+        await receiver.StartReceivingAsync(_mockHandler, cancellationToken: cts.Token);
 
         // Act
-        await TestServer.SendMessageAsync(JsonSerializer.Serialize(CreateTestReceivedMessage("Before cancel"),
+        await _testServer.SendMessageAsync(JsonSerializer.Serialize(CreateTestReceivedMessage("Before cancel"),
             JsonBotAPI.Options));
         await firstMessageTcs.Task;
 
         await ctsCanceled.CancelAsync();
 
-        await TestServer.SendMessageAsync(JsonSerializer.Serialize(CreateTestReceivedMessage("After cancel"),
+        await _testServer.SendMessageAsync(JsonSerializer.Serialize(CreateTestReceivedMessage("After cancel"),
             JsonBotAPI.Options));
 
         // Assert

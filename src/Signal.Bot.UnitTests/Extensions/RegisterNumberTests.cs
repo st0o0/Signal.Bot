@@ -10,9 +10,9 @@ public class RegisterNumberTests : BotTestBase
     {
         SetupResponse();
 
-        await Client.RegisterNumberAsync(cancellationToken: TestContext.Current.CancellationToken);
+        await _client.RegisterNumberAsync(cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 
     [Fact(Timeout = 5000)]
@@ -20,10 +20,10 @@ public class RegisterNumberTests : BotTestBase
     {
         SetupResponse();
 
-        await Client.RegisterNumberAsync(captcha: "captcha-token",
+        await _client.RegisterNumberAsync(captcha: "captcha-token",
             cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 
     [Fact(Timeout = 5000)]
@@ -31,8 +31,8 @@ public class RegisterNumberTests : BotTestBase
     {
         SetupResponse();
 
-        await Client.RegisterNumberAsync(useVoice: true, cancellationToken: TestContext.Current.CancellationToken);
+        await _client.RegisterNumberAsync(useVoice: true, cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 }

@@ -19,7 +19,7 @@ public class StickerAndReceiptTests : IntegrationTestBase
             new() { PackId = "pack1" }
         };
         var json = JsonSerializer.Serialize(stickerPacks, JsonBotAPI.Options);
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath(path => path.Contains("sticker-packs"))
                 .UsingGet())
@@ -29,7 +29,7 @@ public class StickerAndReceiptTests : IntegrationTestBase
                 .WithBody(json));
 
         // Act
-        var result = await Client.GetStickerPacksAsync(cancellationToken: TestContext.Current.CancellationToken);
+        var result = await _client.GetStickerPacksAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         var item = Assert.Single(result);
@@ -42,7 +42,7 @@ public class StickerAndReceiptTests : IntegrationTestBase
     public async Task AddStickerPack_ShouldSucceed()
     {
         // Arrange
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath(path => path.Contains("/sticker-packs"))
                 .UsingPost())
@@ -50,17 +50,17 @@ public class StickerAndReceiptTests : IntegrationTestBase
                 .WithStatusCode(HttpStatusCode.OK));
 
         // Act
-        await Client.AddStickerPackAsync("packId", "packKey", cancellationToken: TestContext.Current.CancellationToken);
+        await _client.AddStickerPackAsync("packId", "packKey", cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Single(MockServer.LogEntries);
+        Assert.Single(_mockServer.LogEntries);
     }
 
     [Fact(Timeout = 15000)]
     public async Task SendReceipt_ShouldSucceed()
     {
         // Arrange
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath(path => path.Contains("/receipts"))
                 .UsingPost())
@@ -68,10 +68,10 @@ public class StickerAndReceiptTests : IntegrationTestBase
                 .WithStatusCode(HttpStatusCode.OK));
 
         // Act
-        await Client.SendReceiptAsync(RecipientNumber, new DateTime(2025, 1, 15, 10, 30, 0, DateTimeKind.Utc),
+        await _client.SendReceiptAsync(RecipientNumber, new DateTime(2025, 1, 15, 10, 30, 0, DateTimeKind.Utc),
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Single(MockServer.LogEntries);
+        Assert.Single(_mockServer.LogEntries);
     }
 }

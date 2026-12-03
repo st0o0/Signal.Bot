@@ -1,6 +1,6 @@
 using System.Text.Json;
-using Signal.Bot.Serialization;
 using Signal.Bot.Requests;
+using Signal.Bot.Serialization;
 using Signal.Bot.Types;
 
 namespace Signal.Bot.UnitTests.Serialization;

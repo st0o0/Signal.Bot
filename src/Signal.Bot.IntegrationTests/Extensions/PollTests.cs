@@ -16,7 +16,7 @@ public class PollTests : IntegrationTestBase
         // Arrange
         var pollResponse = new PollResponse { Timestamp = new DateTime(2025, 1, 15, 10, 30, 0, DateTimeKind.Utc) };
         var json = JsonSerializer.Serialize(pollResponse, JsonBotAPI.Options);
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath(path => path.Contains("/polls") && !path.Contains("/vote"))
                 .UsingPost())
@@ -26,7 +26,7 @@ public class PollTests : IntegrationTestBase
                 .WithBody(json));
 
         // Act
-        var result = await Client.AddPollAsync(
+        var result = await _client.AddPollAsync(
             allowMultipleSelections: false,
             answers: ["Yes", "No"],
             question: "Do you agree?",
@@ -35,7 +35,7 @@ public class PollTests : IntegrationTestBase
 
         // Assert
         Assert.NotNull(result);
-        Assert.Single(MockServer.LogEntries);
+        Assert.Single(_mockServer.LogEntries);
     }
 
     [Fact(Timeout = 5000)]
@@ -43,7 +43,7 @@ public class PollTests : IntegrationTestBase
     {
         // Arrange
         var timestamp = new DateTime(2025, 1, 15, 10, 30, 0, DateTimeKind.Utc);
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath(path => path.Contains("/polls") && !path.Contains("/vote"))
                 .UsingDelete())
@@ -51,11 +51,11 @@ public class PollTests : IntegrationTestBase
                 .WithStatusCode(HttpStatusCode.OK));
 
         // Act
-        await Client.ClosePollAsync(timestamp, RecipientNumber,
+        await _client.ClosePollAsync(timestamp, RecipientNumber,
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Single(MockServer.LogEntries);
+        Assert.Single(_mockServer.LogEntries);
     }
 
     [Fact(Timeout = 5000)]
@@ -63,7 +63,7 @@ public class PollTests : IntegrationTestBase
     {
         // Arrange
         var timestamp = new DateTime(2025, 1, 15, 10, 30, 0, DateTimeKind.Utc);
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath(path => path.Contains("/polls") && path.EndsWith("/vote"))
                 .UsingPost())
@@ -71,11 +71,11 @@ public class PollTests : IntegrationTestBase
                 .WithStatusCode(HttpStatusCode.OK));
 
         // Act
-        await Client.VotePollAsync(RecipientNumber, timestamp, RecipientNumber,
+        await _client.VotePollAsync(RecipientNumber, timestamp, RecipientNumber,
             selectedAnswers: [0],
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Single(MockServer.LogEntries);
+        Assert.Single(_mockServer.LogEntries);
     }
 }

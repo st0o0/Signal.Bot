@@ -10,9 +10,9 @@ public class StickerPackTests : BotTestBase
     {
         SetupJsonResponse("[]");
 
-        _ = await Client.GetStickerPacksAsync(cancellationToken: TestContext.Current.CancellationToken);
+        _ = await _client.GetStickerPacksAsync(cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 
     [Fact(Timeout = 5000)]
@@ -20,9 +20,9 @@ public class StickerPackTests : BotTestBase
     {
         SetupResponse();
 
-        await Client.AddStickerPackAsync("pack-id", "pack-key", cancellationToken: TestContext.Current.CancellationToken);
+        await _client.AddStickerPackAsync("pack-id", "pack-key", cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 }
 

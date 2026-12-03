@@ -22,5 +22,5 @@ pattern knowledge for C# and .NET conventions used in this project.
 | Aspire AppHost | `dotnet-skills:aspire-configuration` |
 | Test coverage analysis | `dotnet-skills:crap-analysis` |
 | Snapshot testing (Verify) | `dotnet-skills:snapshot-testing` |
-| Docs site (DocFX) | `dotnet-skills:docfx-specialist` |
+| Docs site (DocFX) | `dotnet-skills:docfx-specialist` (agent) |
 | Concurrency patterns | `dotnet-skills:csharp-concurrency-patterns` |

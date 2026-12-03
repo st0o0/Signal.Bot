@@ -19,7 +19,7 @@ public class SignalBotReceiverPerformanceTests : ReceiverIntegrationTestBase
         var receivedCount = 0;
         var allReceivedTcs = new TaskCompletionSource<bool>();
 
-        MockHandler.HandleAsync(
+        _mockHandler.HandleAsync(
                 Arg.Any<ISignalBotClient>(),
                 Arg.Any<ReceivedMessage>(),
                 Arg.Any<CancellationToken>())
@@ -32,9 +32,9 @@ public class SignalBotReceiverPerformanceTests : ReceiverIntegrationTestBase
                 }
             });
 
-        await TestServer.StartAsync(TestContext.Current.CancellationToken);
-        var receiver = new SignalBotReceiver(MockClient);
-        await receiver.StartReceivingAsync(MockHandler, cancellationToken: TestContext.Current.CancellationToken);
+        await _testServer.StartAsync(TestContext.Current.CancellationToken);
+        var receiver = new SignalBotReceiver(_mockClient);
+        await receiver.StartReceivingAsync(_mockHandler, cancellationToken: TestContext.Current.CancellationToken);
 
         var stopwatch = Stopwatch.StartNew();
 
@@ -42,7 +42,7 @@ public class SignalBotReceiverPerformanceTests : ReceiverIntegrationTestBase
         for (var i = 0; i < messageCount; i++)
         {
             var message = CreateTestReceivedMessage($"Message {i}");
-            await TestServer.SendMessageAsync(JsonSerializer.Serialize(message, JsonBotAPI.Options));
+            await _testServer.SendMessageAsync(JsonSerializer.Serialize(message, JsonBotAPI.Options));
         }
 
         // Assert
@@ -67,7 +67,7 @@ public class SignalBotReceiverPerformanceTests : ReceiverIntegrationTestBase
         var receivedCount = 0;
         var allReceivedTcs = new TaskCompletionSource<bool>();
 
-        MockHandler.HandleAsync(
+        _mockHandler.HandleAsync(
                 Arg.Any<ISignalBotClient>(),
                 Arg.Any<ReceivedMessage>(),
                 Arg.Any<CancellationToken>())
@@ -80,9 +80,9 @@ public class SignalBotReceiverPerformanceTests : ReceiverIntegrationTestBase
                 }
             });
 
-        await TestServer.StartAsync(TestContext.Current.CancellationToken);
-        var receiver = new SignalBotReceiver(MockClient);
-        await receiver.StartReceivingAsync(MockHandler, cancellationToken: TestContext.Current.CancellationToken);
+        await _testServer.StartAsync(TestContext.Current.CancellationToken);
+        var receiver = new SignalBotReceiver(_mockClient);
+        await receiver.StartReceivingAsync(_mockHandler, cancellationToken: TestContext.Current.CancellationToken);
 
         var stopwatch = Stopwatch.StartNew();
 
@@ -91,7 +91,7 @@ public class SignalBotReceiverPerformanceTests : ReceiverIntegrationTestBase
         {
             var largeText = new string('X', messageSize);
             var message = CreateTestReceivedMessage(largeText);
-            await TestServer.SendMessageAsync(JsonSerializer.Serialize(message, JsonBotAPI.Options));
+            await _testServer.SendMessageAsync(JsonSerializer.Serialize(message, JsonBotAPI.Options));
         }
 
 
@@ -117,7 +117,7 @@ public class SignalBotReceiverPerformanceTests : ReceiverIntegrationTestBase
         var receivedCount = 0;
         var allReceivedTcs = new TaskCompletionSource<bool>();
 
-        MockHandler.HandleAsync(
+        _mockHandler.HandleAsync(
                 Arg.Any<ISignalBotClient>(),
                 Arg.Any<ReceivedMessage>(),
                 Arg.Any<CancellationToken>())
@@ -135,15 +135,15 @@ public class SignalBotReceiverPerformanceTests : ReceiverIntegrationTestBase
                 }
             });
 
-        await TestServer.StartAsync(TestContext.Current.CancellationToken);
-        var receiver = new SignalBotReceiver(MockClient);
-        await receiver.StartReceivingAsync(MockHandler, cancellationToken: TestContext.Current.CancellationToken);
+        await _testServer.StartAsync(TestContext.Current.CancellationToken);
+        var receiver = new SignalBotReceiver(_mockClient);
+        await receiver.StartReceivingAsync(_mockHandler, cancellationToken: TestContext.Current.CancellationToken);
 
         // Act
         for (var i = 0; i < messageCount; i++)
         {
             var message = CreateTestReceivedMessage($"Message {i}");
-            await TestServer.SendMessageAsync(JsonSerializer.Serialize(message, JsonBotAPI.Options));
+            await _testServer.SendMessageAsync(JsonSerializer.Serialize(message, JsonBotAPI.Options));
         }
 
         // Assert
@@ -171,7 +171,7 @@ public class SignalBotReceiverPerformanceTests : ReceiverIntegrationTestBase
         var syncMessageCount = 0;
         var allReceivedTcs = new TaskCompletionSource<bool>();
 
-        MockHandler.HandleAsync(
+        _mockHandler.HandleAsync(
                 Arg.Any<ISignalBotClient>(),
                 Arg.Any<ReceivedMessage>(),
                 Arg.Any<CancellationToken>())
@@ -206,9 +206,9 @@ public class SignalBotReceiverPerformanceTests : ReceiverIntegrationTestBase
                 }
             });
 
-        await TestServer.StartAsync(TestContext.Current.CancellationToken);
-        var receiver = new SignalBotReceiver(MockClient);
-        await receiver.StartReceivingAsync(MockHandler, cancellationToken: TestContext.Current.CancellationToken);
+        await _testServer.StartAsync(TestContext.Current.CancellationToken);
+        var receiver = new SignalBotReceiver(_mockClient);
+        await receiver.StartReceivingAsync(_mockHandler, cancellationToken: TestContext.Current.CancellationToken);
 
         // Act
         var messages = new List<ReceivedMessage>();
@@ -226,7 +226,7 @@ public class SignalBotReceiverPerformanceTests : ReceiverIntegrationTestBase
 
         foreach (var message in messages)
         {
-            await TestServer.SendMessageAsync(JsonSerializer.Serialize(message, JsonBotAPI.Options));
+            await _testServer.SendMessageAsync(JsonSerializer.Serialize(message, JsonBotAPI.Options));
         }
 
         // Assert

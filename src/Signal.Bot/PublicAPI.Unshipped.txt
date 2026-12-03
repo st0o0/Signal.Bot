@@ -1,0 +1,74 @@
+#nullable enable
+override sealed Signal.Bot.Requests.GetAccountsRequest.Equals(Signal.Bot.Requests.RequestBase<System.Collections.Generic.List<string!>!>? other) -> bool
+*REMOVED*override sealed Signal.Bot.Requests.GetAccountsRequest.Equals(Signal.Bot.Requests.RequestBase<System.Collections.Generic.List<string!>?>? other) -> bool
+override sealed Signal.Bot.Requests.GetAttachmentsRequest.Equals(Signal.Bot.Requests.RequestBase<System.Collections.Generic.List<string!>!>? other) -> bool
+*REMOVED*override sealed Signal.Bot.Requests.GetAttachmentsRequest.Equals(Signal.Bot.Requests.RequestBase<System.Collections.Generic.List<string!>?>? other) -> bool
+override sealed Signal.Bot.Requests.GetContactsRequest.Equals(Signal.Bot.Requests.RequestBase<System.Collections.Generic.List<Signal.Bot.Types.Contact!>!>? other) -> bool
+*REMOVED*override sealed Signal.Bot.Requests.GetContactsRequest.Equals(Signal.Bot.Requests.RequestBase<System.Collections.Generic.List<Signal.Bot.Types.Contact!>?>? other) -> bool
+override sealed Signal.Bot.Requests.GetDevicesRequest.Equals(Signal.Bot.Requests.RequestBase<System.Collections.Generic.List<Signal.Bot.Types.Device!>!>? other) -> bool
+*REMOVED*override sealed Signal.Bot.Requests.GetDevicesRequest.Equals(Signal.Bot.Requests.RequestBase<System.Collections.Generic.List<Signal.Bot.Types.Device!>?>? other) -> bool
+override sealed Signal.Bot.Requests.GetGroupsRequest.Equals(Signal.Bot.Requests.RequestBase<System.Collections.Generic.List<Signal.Bot.Types.Group!>!>? other) -> bool
+*REMOVED*override sealed Signal.Bot.Requests.GetGroupsRequest.Equals(Signal.Bot.Requests.RequestBase<System.Collections.Generic.List<Signal.Bot.Types.Group!>?>? other) -> bool
+override sealed Signal.Bot.Requests.GetIdentitiesRequest.Equals(Signal.Bot.Requests.RequestBase<System.Collections.Generic.List<Signal.Bot.Types.Identity!>!>? other) -> bool
+*REMOVED*override sealed Signal.Bot.Requests.GetIdentitiesRequest.Equals(Signal.Bot.Requests.RequestBase<System.Collections.Generic.List<Signal.Bot.Types.Identity!>?>? other) -> bool
+*REMOVED*override sealed Signal.Bot.Requests.GetReceivedMessagesRequest.Equals(Signal.Bot.Requests.RequestBase<Signal.Bot.Types.ReceivedMessage!>? other) -> bool
+override sealed Signal.Bot.Requests.GetReceivedMessagesRequest.Equals(Signal.Bot.Requests.RequestBase<System.Collections.Generic.List<Signal.Bot.Types.ReceivedMessage!>!>? other) -> bool
+override sealed Signal.Bot.Requests.GetStickerPacksRequest.Equals(Signal.Bot.Requests.RequestBase<System.Collections.Generic.List<Signal.Bot.Types.StickerPack!>!>? other) -> bool
+*REMOVED*override sealed Signal.Bot.Requests.GetStickerPacksRequest.Equals(Signal.Bot.Requests.RequestBase<System.Collections.Generic.List<Signal.Bot.Types.StickerPack!>?>? other) -> bool
+override sealed Signal.Bot.Requests.RemoveReactionRequest.Equals(Signal.Bot.Requests.RequestBase? other) -> bool
+*REMOVED*override sealed Signal.Bot.Requests.RemoveReactionRequest.Equals(Signal.Bot.Requests.RequestBase<string!>? other) -> bool
+override sealed Signal.Bot.Requests.RemoveUsernameRequest.Equals(Signal.Bot.Requests.RequestBase? other) -> bool
+*REMOVED*override sealed Signal.Bot.Requests.RemoveUsernameRequest.Equals(Signal.Bot.Requests.RequestBase<object!>? other) -> bool
+override sealed Signal.Bot.Requests.SearchNumbersRequest.Equals(Signal.Bot.Requests.RequestBase<System.Collections.Generic.List<Signal.Bot.Types.Search!>!>? other) -> bool
+*REMOVED*override sealed Signal.Bot.Requests.SearchNumbersRequest.Equals(Signal.Bot.Requests.RequestBase<System.Collections.Generic.List<Signal.Bot.Types.Search!>?>? other) -> bool
+override sealed Signal.Bot.Requests.SetTrustModeRequest.Equals(Signal.Bot.Requests.RequestBase? other) -> bool
+*REMOVED*override sealed Signal.Bot.Requests.SetTrustModeRequest.Equals(Signal.Bot.Requests.RequestBase<Signal.Bot.Types.TrustModeSettings!>? other) -> bool
+override sealed Signal.Bot.Requests.VerifyNumberRequest.Equals(Signal.Bot.Requests.RequestBase? other) -> bool
+*REMOVED*override sealed Signal.Bot.Requests.VerifyNumberRequest.Equals(Signal.Bot.Requests.RequestBase<string!>? other) -> bool
+override Signal.Bot.Requests.GetContactRequest.AddQueryParameters(Signal.Bot.IQueryParameterRegistry! registry) -> void
+override Signal.Bot.Requests.GetContactsRequest.AddQueryParameters(Signal.Bot.IQueryParameterRegistry! registry) -> void
+override Signal.Bot.Requests.GetQrCodeLinkRequest.AddQueryParameters(Signal.Bot.IQueryParameterRegistry! registry) -> void
+override Signal.Bot.Requests.GetRawDeviceLinkRequest.AddQueryParameters(Signal.Bot.IQueryParameterRegistry! registry) -> void
+override Signal.Bot.Requests.GetReceivedMessagesRequest.AddQueryParameters(Signal.Bot.IQueryParameterRegistry! registry) -> void
+override Signal.Bot.Requests.SearchNumbersRequest.AddQueryParameters(Signal.Bot.IQueryParameterRegistry! registry) -> void
+Signal.Bot.IQueryParameterRegistry.Build() -> string!
+Signal.Bot.QueryParameterRegistry
+Signal.Bot.QueryParameterRegistry.Add<T>(string! valueName, T value, System.Func<T, string!>? valueFactory = null) -> void
+Signal.Bot.QueryParameterRegistry.AddAndGet<T>(string! valueName, T value, System.Func<T, string!>? valueFactory = null) -> T
+Signal.Bot.QueryParameterRegistry.AddRange<T>(string! valueName, System.Collections.Generic.IEnumerable<T>! values, System.Func<T, string!>? valueFactory = null) -> void
+Signal.Bot.QueryParameterRegistry.Build() -> string!
+Signal.Bot.QueryParameterRegistry.QueryParameterRegistry() -> void
+Signal.Bot.Requests.GetContactRequest.AllRecipients.get -> bool?
+Signal.Bot.Requests.GetContactRequest.AllRecipients.set -> void
+Signal.Bot.Requests.GetContactsRequest.AllRecipients.get -> bool?
+Signal.Bot.Requests.GetContactsRequest.AllRecipients.set -> void
+Signal.Bot.Requests.GetReceivedMessagesRequest.IgnoreAttachments.get -> bool?
+Signal.Bot.Requests.GetReceivedMessagesRequest.IgnoreAttachments.set -> void
+Signal.Bot.Requests.GetReceivedMessagesRequest.IgnoreAvatars.get -> bool?
+Signal.Bot.Requests.GetReceivedMessagesRequest.IgnoreAvatars.set -> void
+Signal.Bot.Requests.GetReceivedMessagesRequest.IgnoreStickers.get -> bool?
+Signal.Bot.Requests.GetReceivedMessagesRequest.IgnoreStickers.set -> void
+Signal.Bot.Requests.GetReceivedMessagesRequest.IgnoreStories.get -> bool?
+Signal.Bot.Requests.GetReceivedMessagesRequest.IgnoreStories.set -> void
+Signal.Bot.Requests.GetReceivedMessagesRequest.MaxMessages.get -> int?
+Signal.Bot.Requests.GetReceivedMessagesRequest.MaxMessages.set -> void
+Signal.Bot.Requests.GetReceivedMessagesRequest.SendReadReceipts.get -> bool?
+Signal.Bot.Requests.GetReceivedMessagesRequest.SendReadReceipts.set -> void
+Signal.Bot.Requests.GetReceivedMessagesRequest.Timeout.get -> int?
+Signal.Bot.Requests.GetReceivedMessagesRequest.Timeout.set -> void
+Signal.Bot.Requests.IRequest.AddQueryParameters(Signal.Bot.IQueryParameterRegistry! registry) -> void
+*REMOVED*Signal.Bot.Requests.IRequest.ToHttpContent() -> System.Net.Http.HttpContent!
+Signal.Bot.Requests.IRequest.ToHttpContent() -> System.Net.Http.HttpContent?
+Signal.Bot.Requests.SearchNumbersRequest.Numbers.get -> string![]?
+Signal.Bot.Requests.SearchNumbersRequest.Numbers.set -> void
+static Signal.Bot.Extensions.GetQrCodeLinkAsync(this Signal.Bot.ISignalBotClient! client, string! deviceName, int qrCodeVersion = 10, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<byte[]!>!
+*REMOVED*static Signal.Bot.Extensions.GetQrCodeLinkAsync(this Signal.Bot.ISignalBotClient! client, string! deviceName, int qrCodeVersion = 10, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+static Signal.Bot.Extensions.RemoveReactionAsync(this Signal.Bot.ISignalBotClient! client, string! reaction, string! recipient, string! targetAuthor, System.DateTime? timestamp = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+*REMOVED*static Signal.Bot.Extensions.RemoveReactionAsync(this Signal.Bot.ISignalBotClient! client, string! reaction, string! recipient, string! targetAuthor, System.DateTime? timestamp = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+static Signal.Bot.Extensions.SetTrustModeAsync(this Signal.Bot.ISignalBotClient! client, string! trustMode, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+*REMOVED*static Signal.Bot.Extensions.SetTrustModeAsync(this Signal.Bot.ISignalBotClient! client, string! trustMode, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Signal.Bot.Types.TrustModeSettings!>!
+static Signal.Bot.Extensions.VerifyNumberAsync(this Signal.Bot.ISignalBotClient! client, string! token, string? pin = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+*REMOVED*static Signal.Bot.Extensions.VerifyNumberAsync(this Signal.Bot.ISignalBotClient! client, string! token, string? pin = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+virtual Signal.Bot.Requests.RequestBase.AddQueryParameters(Signal.Bot.IQueryParameterRegistry! registry) -> void
+*REMOVED*virtual Signal.Bot.Requests.RequestBase.ToHttpContent() -> System.Net.Http.HttpContent!
+virtual Signal.Bot.Requests.RequestBase.ToHttpContent() -> System.Net.Http.HttpContent?

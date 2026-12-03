@@ -12,10 +12,10 @@ public class PinTests : BotTestBase
         SetupResponse();
 
         // Act
-        await Client.SetPinAsync("123456", cancellationToken: TestContext.Current.CancellationToken);
+        await _client.SetPinAsync("123456", cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        await HttpClientMock
+        await _httpClientMock
             .Received(1)
             .SendAsync(
                 Arg.Is<HttpRequestMessage>(req =>
@@ -30,10 +30,10 @@ public class PinTests : BotTestBase
         SetupResponse();
 
         // Act
-        await Client.SetPinAsync("", cancellationToken: TestContext.Current.CancellationToken);
+        await _client.SetPinAsync("", cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        await HttpClientMock
+        await _httpClientMock
             .Received(1)
             .SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
@@ -45,10 +45,10 @@ public class PinTests : BotTestBase
         SetupResponse();
 
         // Act
-        await Client.RemovePinAsync(cancellationToken: TestContext.Current.CancellationToken);
+        await _client.RemovePinAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        await HttpClientMock
+        await _httpClientMock
             .Received(1)
             .SendAsync(
                 Arg.Is<HttpRequestMessage>(req =>

@@ -15,13 +15,13 @@ public class SignalBotReceiverErrorTests : ReceiverIntegrationTestBase
         var exceptionHandledTcs = new TaskCompletionSource<bool>();
         var expectedException = new InvalidOperationException("Handler failed!");
 
-        MockHandler.HandleAsync(
+        _mockHandler.HandleAsync(
                 Arg.Any<ISignalBotClient>(),
                 Arg.Any<ReceivedMessage>(),
                 Arg.Any<CancellationToken>())
             .Returns(Task.FromException(expectedException));
 
-        MockHandler.HandleErrorAsync(
+        _mockHandler.HandleErrorAsync(
                 Arg.Any<ISignalBotClient>(),
                 Arg.Is<Error>(e =>
                     e.Exception == expectedException &&
@@ -30,22 +30,22 @@ public class SignalBotReceiverErrorTests : ReceiverIntegrationTestBase
             .Returns(Task.CompletedTask)
             .AndDoes(_ => exceptionHandledTcs.SetResult(true));
 
-        await TestServer.StartAsync(TestContext.Current.CancellationToken);
-        var receiver = new SignalBotReceiver(MockClient);
-        await receiver.StartReceivingAsync(MockHandler, cancellationToken: TestContext.Current.CancellationToken);
+        await _testServer.StartAsync(TestContext.Current.CancellationToken);
+        var receiver = new SignalBotReceiver(_mockClient);
+        await receiver.StartReceivingAsync(_mockHandler, cancellationToken: TestContext.Current.CancellationToken);
 
         var message = CreateTestReceivedMessage("This will cause error");
         var json = JsonSerializer.Serialize(message, JsonBotAPI.Options);
 
         // Act
-        await TestServer.SendMessageAsync(json);
+        await _testServer.SendMessageAsync(json);
 
         // Assert
         var completed = await exceptionHandledTcs.Task;
         Assert.True(completed, "Error should be handled");
 
-        await MockHandler.Received(1).HandleErrorAsync(
-            MockClient,
+        await _mockHandler.Received(1).HandleErrorAsync(
+            _mockClient,
             Arg.Is<Error>(e => e.Exception == expectedException),
             Arg.Any<CancellationToken>());
 
@@ -59,7 +59,7 @@ public class SignalBotReceiverErrorTests : ReceiverIntegrationTestBase
         var callCount = 0;
         var secondMessageTcs = new TaskCompletionSource<bool>();
 
-        MockHandler.HandleAsync(
+        _mockHandler.HandleAsync(
                 Arg.Any<ISignalBotClient>(),
                 Arg.Any<ReceivedMessage>(),
                 Arg.Any<CancellationToken>())
@@ -79,20 +79,20 @@ public class SignalBotReceiverErrorTests : ReceiverIntegrationTestBase
                 return Task.CompletedTask;
             });
 
-        MockHandler.HandleErrorAsync(
+        _mockHandler.HandleErrorAsync(
                 Arg.Any<ISignalBotClient>(),
                 Arg.Any<Error>(),
                 Arg.Any<CancellationToken>())
             .Returns(Task.CompletedTask);
 
-        await TestServer.StartAsync(TestContext.Current.CancellationToken);
-        var receiver = new SignalBotReceiver(MockClient);
-        await receiver.StartReceivingAsync(MockHandler, cancellationToken: TestContext.Current.CancellationToken);
+        await _testServer.StartAsync(TestContext.Current.CancellationToken);
+        var receiver = new SignalBotReceiver(_mockClient);
+        await receiver.StartReceivingAsync(_mockHandler, cancellationToken: TestContext.Current.CancellationToken);
 
         // Act
-        await TestServer.SendMessageAsync(JsonSerializer.Serialize(CreateTestReceivedMessage("First"),
+        await _testServer.SendMessageAsync(JsonSerializer.Serialize(CreateTestReceivedMessage("First"),
             JsonBotAPI.Options));
-        await TestServer.SendMessageAsync(JsonSerializer.Serialize(CreateTestReceivedMessage("Second"),
+        await _testServer.SendMessageAsync(JsonSerializer.Serialize(CreateTestReceivedMessage("Second"),
             JsonBotAPI.Options));
 
         // Assert

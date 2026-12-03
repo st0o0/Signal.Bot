@@ -18,7 +18,7 @@ public class GroupExtendedTests : IntegrationTestBase
         // Arrange
         var group = new Group { Id = GroupId, Name = "Test Group" };
         var json = JsonSerializer.Serialize(group, JsonBotAPI.Options);
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath(path => path.Contains("/groups") && path.Contains(GroupId))
                 .UsingGet())
@@ -28,7 +28,7 @@ public class GroupExtendedTests : IntegrationTestBase
                 .WithBody(json));
 
         // Act
-        var result = await Client.GetGroupAsync(GroupId,
+        var result = await _client.GetGroupAsync(GroupId,
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
@@ -42,7 +42,7 @@ public class GroupExtendedTests : IntegrationTestBase
     public async Task UpdateGroup_ShouldSucceed()
     {
         // Arrange
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath(path => path.Contains("/groups") && path.Contains(GroupId) && !path.Contains("/admins"))
                 .UsingPut())
@@ -50,18 +50,18 @@ public class GroupExtendedTests : IntegrationTestBase
                 .WithStatusCode(HttpStatusCode.OK));
 
         // Act
-        await Client.UpdateGroupAsync(GroupId, x => x.WithName("New Name"),
+        await _client.UpdateGroupAsync(GroupId, x => x.WithName("New Name"),
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Single(MockServer.LogEntries);
+        Assert.Single(_mockServer.LogEntries);
     }
 
     [Fact(Timeout = 5000)]
     public async Task RemoveGroup_ShouldSucceed()
     {
         // Arrange
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath(path => path.Contains("/groups") && path.EndsWith(GroupId))
                 .UsingDelete())
@@ -69,18 +69,18 @@ public class GroupExtendedTests : IntegrationTestBase
                 .WithStatusCode(HttpStatusCode.OK));
 
         // Act
-        await Client.RemoveGroupAsync(GroupId,
+        await _client.RemoveGroupAsync(GroupId,
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Single(MockServer.LogEntries);
+        Assert.Single(_mockServer.LogEntries);
     }
 
     [Fact(Timeout = 5000)]
     public async Task AddGroupAdmin_ShouldSucceed()
     {
         // Arrange
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath(path => path.Contains("/groups") && path.Contains(GroupId) && path.EndsWith("/admins"))
                 .UsingPost())
@@ -88,18 +88,18 @@ public class GroupExtendedTests : IntegrationTestBase
                 .WithStatusCode(HttpStatusCode.OK));
 
         // Act
-        await Client.AddGroupAdminAsync(GroupId, ["+491700000000"],
+        await _client.AddGroupAdminAsync(GroupId, ["+491700000000"],
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Single(MockServer.LogEntries);
+        Assert.Single(_mockServer.LogEntries);
     }
 
     [Fact(Timeout = 5000)]
     public async Task RemoveGroupAdmin_ShouldSucceed()
     {
         // Arrange
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath(path => path.Contains("/groups") && path.Contains(GroupId) && path.EndsWith("/admins"))
                 .UsingDelete())
@@ -107,18 +107,18 @@ public class GroupExtendedTests : IntegrationTestBase
                 .WithStatusCode(HttpStatusCode.OK));
 
         // Act
-        await Client.RemoveGroupAdminAsync(GroupId, ["+491700000000"],
+        await _client.RemoveGroupAdminAsync(GroupId, ["+491700000000"],
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Single(MockServer.LogEntries);
+        Assert.Single(_mockServer.LogEntries);
     }
 
     [Fact(Timeout = 5000)]
     public async Task BlockGroup_ShouldSucceed()
     {
         // Arrange
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath(path => path.Contains("/groups") && path.Contains(GroupId) && path.EndsWith("/block"))
                 .UsingPost())
@@ -126,18 +126,18 @@ public class GroupExtendedTests : IntegrationTestBase
                 .WithStatusCode(HttpStatusCode.OK));
 
         // Act
-        await Client.BlockGroupAsync(GroupId,
+        await _client.BlockGroupAsync(GroupId,
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Single(MockServer.LogEntries);
+        Assert.Single(_mockServer.LogEntries);
     }
 
     [Fact(Timeout = 5000)]
     public async Task JoinGroup_ShouldSucceed()
     {
         // Arrange
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath(path => path.Contains("/groups") && path.Contains(GroupId) && path.EndsWith("/join"))
                 .UsingPost())
@@ -145,18 +145,18 @@ public class GroupExtendedTests : IntegrationTestBase
                 .WithStatusCode(HttpStatusCode.OK));
 
         // Act
-        await Client.JoinGroupAsync(GroupId,
+        await _client.JoinGroupAsync(GroupId,
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Single(MockServer.LogEntries);
+        Assert.Single(_mockServer.LogEntries);
     }
 
     [Fact(Timeout = 5000)]
     public async Task QuitGroup_ShouldSucceed()
     {
         // Arrange
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath(path => path.Contains("/groups") && path.Contains(GroupId) && path.EndsWith("/quit"))
                 .UsingPost())
@@ -164,11 +164,11 @@ public class GroupExtendedTests : IntegrationTestBase
                 .WithStatusCode(HttpStatusCode.OK));
 
         // Act
-        await Client.QuitGroupAsync(GroupId,
+        await _client.QuitGroupAsync(GroupId,
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Single(MockServer.LogEntries);
+        Assert.Single(_mockServer.LogEntries);
     }
 
     [Fact(Timeout = 5000)]
@@ -176,7 +176,7 @@ public class GroupExtendedTests : IntegrationTestBase
     {
         // Arrange
         var timestamp = new DateTime(2025, 1, 15, 10, 30, 0, DateTimeKind.Utc);
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath(path => path.Contains("/groups") && path.Contains(GroupId) && path.EndsWith("/pin-message"))
                 .UsingPost())
@@ -184,11 +184,11 @@ public class GroupExtendedTests : IntegrationTestBase
                 .WithStatusCode(HttpStatusCode.OK));
 
         // Act
-        await Client.PinMessageAsync(GroupId, RecipientNumber, timestamp, duration: 3600,
+        await _client.PinMessageAsync(GroupId, RecipientNumber, timestamp, duration: 3600,
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Single(MockServer.LogEntries);
+        Assert.Single(_mockServer.LogEntries);
     }
 
     [Fact(Timeout = 5000)]
@@ -196,7 +196,7 @@ public class GroupExtendedTests : IntegrationTestBase
     {
         // Arrange
         var timestamp = new DateTime(2025, 1, 15, 10, 30, 0, DateTimeKind.Utc);
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath(path => path.Contains("/groups") && path.Contains(GroupId) && path.EndsWith("/pin-message"))
                 .UsingDelete())
@@ -204,11 +204,11 @@ public class GroupExtendedTests : IntegrationTestBase
                 .WithStatusCode(HttpStatusCode.OK));
 
         // Act
-        await Client.UnpinMessageAsync(GroupId, RecipientNumber, timestamp,
+        await _client.UnpinMessageAsync(GroupId, RecipientNumber, timestamp,
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Single(MockServer.LogEntries);
+        Assert.Single(_mockServer.LogEntries);
     }
 
     [Fact(Timeout = 5000)]
@@ -216,7 +216,7 @@ public class GroupExtendedTests : IntegrationTestBase
     {
         // Arrange
         var avatarData = new byte[] { 0x89, 0x50, 0x4E, 0x47 };
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath(path => path.Contains("/groups") && path.Contains(GroupId) && path.EndsWith("/avatar"))
                 .UsingGet())
@@ -225,7 +225,7 @@ public class GroupExtendedTests : IntegrationTestBase
                 .WithBody(avatarData));
 
         // Act
-        var result = await Client.GetGroupAvatarAsync(GroupId,
+        var result = await _client.GetGroupAvatarAsync(GroupId,
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert

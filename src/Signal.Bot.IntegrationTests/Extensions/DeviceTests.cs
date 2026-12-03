@@ -16,7 +16,7 @@ public class DeviceTests : IntegrationTestBase
         // Arrange
         var devices = new List<Device> { new() { Id = 1, Name = "Phone" } };
         var json = JsonSerializer.Serialize(devices, JsonBotAPI.Options);
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath(path => path.Contains("/devices"))
                 .UsingGet())
@@ -26,7 +26,7 @@ public class DeviceTests : IntegrationTestBase
                 .WithBody(json));
 
         // Act
-        var result = await Client.GetDevicesAsync(cancellationToken: TestContext.Current.CancellationToken);
+        var result = await _client.GetDevicesAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         var item = Assert.Single(result);
@@ -39,7 +39,7 @@ public class DeviceTests : IntegrationTestBase
     public async Task AddDevice_ShouldSucceed()
     {
         // Arrange
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath(path => path.Contains("/devices"))
                 .UsingPost())
@@ -47,18 +47,18 @@ public class DeviceTests : IntegrationTestBase
                 .WithStatusCode(HttpStatusCode.OK));
 
         // Act
-        await Client.AddDeviceAsync("tsdevice:/?uuid=xxx",
+        await _client.AddDeviceAsync("tsdevice:/?uuid=xxx",
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Single(MockServer.LogEntries);
+        Assert.Single(_mockServer.LogEntries);
     }
 
     [Fact(Timeout = 15000)]
     public async Task RemoveDevice_ShouldSucceed()
     {
         // Arrange
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath(path => path.Contains("/devices") && path.EndsWith("/1"))
                 .UsingDelete())
@@ -66,17 +66,17 @@ public class DeviceTests : IntegrationTestBase
                 .WithStatusCode(HttpStatusCode.OK));
 
         // Act
-        await Client.RemoveDeviceAsync(1, cancellationToken: TestContext.Current.CancellationToken);
+        await _client.RemoveDeviceAsync(1, cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Single(MockServer.LogEntries);
+        Assert.Single(_mockServer.LogEntries);
     }
 
     [Fact(Timeout = 15000)]
     public async Task DeleteLocalData_ShouldSucceed()
     {
         // Arrange
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath(path => path.Contains("/devices") && path.Contains("/local-data"))
                 .UsingDelete())
@@ -84,10 +84,10 @@ public class DeviceTests : IntegrationTestBase
                 .WithStatusCode(HttpStatusCode.OK));
 
         // Act
-        await Client.DeleteLocalDataAsync(cancellationToken: TestContext.Current.CancellationToken);
+        await _client.DeleteLocalDataAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Single(MockServer.LogEntries);
+        Assert.Single(_mockServer.LogEntries);
     }
 
     [Fact(Timeout = 15000)]
@@ -96,7 +96,7 @@ public class DeviceTests : IntegrationTestBase
         // Arrange
         var link = new RawDeviceLink { DeviceLinkUri = "tsdevice:/?uuid=abc&pub_key=xyz" };
         var json = JsonSerializer.Serialize(link, JsonBotAPI.Options);
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath("/v1/qrcodelink/raw")
                 .UsingGet())
@@ -106,7 +106,7 @@ public class DeviceTests : IntegrationTestBase
                 .WithBody(json));
 
         // Act
-        var result = await Client.GetRawDeviceLinkAsync("test-device",
+        var result = await _client.GetRawDeviceLinkAsync("test-device",
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert

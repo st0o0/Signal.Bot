@@ -10,9 +10,9 @@ public class UsernameTests : BotTestBase
     {
         SetupJsonResponse();
 
-        _ = await Client.SetUsernameAsync("user_name", cancellationToken: TestContext.Current.CancellationToken);
+        _ = await _client.SetUsernameAsync("user_name", cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 
     [Fact(Timeout = 5000)]
@@ -20,9 +20,9 @@ public class UsernameTests : BotTestBase
     {
         SetupResponse();
 
-        await Client.RemoveUsernameAsync(cancellationToken: TestContext.Current.CancellationToken);
+        await _client.RemoveUsernameAsync(cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 }
 

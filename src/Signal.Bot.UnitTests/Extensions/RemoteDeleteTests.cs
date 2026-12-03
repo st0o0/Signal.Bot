@@ -10,9 +10,9 @@ public class RemoteDeleteTests : BotTestBase
     {
         SetupJsonResponse();
 
-        _ = await Client.RemoteDeleteAsync("+199", cancellationToken: TestContext.Current.CancellationToken);
+        _ = await _client.RemoteDeleteAsync("+199", cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 }
 

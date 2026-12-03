@@ -10,9 +10,9 @@ public class ReceiptTests : BotTestBase
     {
         SetupResponse();
 
-        await Client.SendReceiptAsync("+100", cancellationToken: TestContext.Current.CancellationToken);
+        await _client.SendReceiptAsync("+100", cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 }
 

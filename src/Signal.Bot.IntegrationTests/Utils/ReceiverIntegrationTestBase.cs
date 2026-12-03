@@ -11,26 +11,26 @@ public abstract class ReceiverIntegrationTestBase : IAsyncDisposable
     protected const string RecipientNumber = "+491709876543";
     private static readonly DateTime _testTimestamp = new(2025, 1, 15, 10, 30, 0, DateTimeKind.Utc);
 
-    protected readonly WebSocketTestServer TestServer;
-    protected readonly ISignalBotClient MockClient;
-    protected readonly IReceivedMessageHandler MockHandler;
+    protected readonly WebSocketTestServer _testServer;
+    protected readonly ISignalBotClient _mockClient;
+    protected readonly IReceivedMessageHandler _mockHandler;
 
     protected ReceiverIntegrationTestBase()
     {
         var serverPort = GetAvailablePort();
-        TestServer = new WebSocketTestServer(serverPort);
+        _testServer = new WebSocketTestServer(serverPort);
 
-        MockClient = Substitute.For<ISignalBotClient>();
-        MockHandler = Substitute.For<IReceivedMessageHandler>();
+        _mockClient = Substitute.For<ISignalBotClient>();
+        _mockHandler = Substitute.For<IReceivedMessageHandler>();
 
-        MockClient.BaseUrl.Returns($"localhost:{serverPort}");
-        MockClient.Number.Returns(BotNumber);
-        MockClient.JsonSerializerOptions.Returns(new JsonSerializerOptions());
+        _mockClient.BaseUrl.Returns($"localhost:{serverPort}");
+        _mockClient.Number.Returns(BotNumber);
+        _mockClient.JsonSerializerOptions.Returns(new JsonSerializerOptions());
     }
 
     public async ValueTask DisposeAsync()
     {
-        await TestServer.DisposeAsync();
+        await _testServer.DisposeAsync();
         GC.SuppressFinalize(this);
     }
 

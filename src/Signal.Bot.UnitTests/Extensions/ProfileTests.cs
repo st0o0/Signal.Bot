@@ -12,10 +12,10 @@ public class ProfileTests : BotTestBase
         SetupResponse();
 
         // Act
-        await Client.UpdateProfileAsync(cancellationToken: TestContext.Current.CancellationToken);
+        await _client.UpdateProfileAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        await HttpClientMock
+        await _httpClientMock
             .Received(1)
             .SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
@@ -27,10 +27,10 @@ public class ProfileTests : BotTestBase
         SetupResponse();
 
         // Act
-        await Client.UpdateProfileAsync(name: "John Doe", cancellationToken: TestContext.Current.CancellationToken);
+        await _client.UpdateProfileAsync(name: "John Doe", cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        await HttpClientMock
+        await _httpClientMock
             .Received(1)
             .SendAsync(
                 Arg.Is<HttpRequestMessage>(req =>
@@ -45,10 +45,10 @@ public class ProfileTests : BotTestBase
         SetupResponse();
 
         // Act
-        await Client.UpdateProfileAsync(about: "My status", cancellationToken: TestContext.Current.CancellationToken);
+        await _client.UpdateProfileAsync(about: "My status", cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        await HttpClientMock
+        await _httpClientMock
             .Received(1)
             .SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
@@ -66,10 +66,10 @@ public class ProfileTests : BotTestBase
         };
 
         // Act
-        await Client.UpdateProfileAsync(avatar: testBytes, cancellationToken: TestContext.Current.CancellationToken);
+        await _client.UpdateProfileAsync(avatar: testBytes, cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        await HttpClientMock
+        await _httpClientMock
             .Received(1)
             .SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }

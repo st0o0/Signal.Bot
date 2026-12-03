@@ -10,17 +10,17 @@ public class SignalBotReceiverConnectionTests : ReceiverIntegrationTestBase
     {
         // Arrange
         var connectionTcs = new TaskCompletionSource<bool>();
-        TestServer.OnClientConnected += () =>
+        _testServer.OnClientConnected += () =>
         {
             connectionTcs.SetResult(true);
             return Task.CompletedTask;
         };
 
-        await TestServer.StartAsync(TestContext.Current.CancellationToken);
-        var receiver = new SignalBotReceiver(MockClient);
+        await _testServer.StartAsync(TestContext.Current.CancellationToken);
+        var receiver = new SignalBotReceiver(_mockClient);
 
         // Act
-        await receiver.StartReceivingAsync(MockHandler, cancellationToken: TestContext.Current.CancellationToken);
+        await receiver.StartReceivingAsync(_mockHandler, cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         var connected = await connectionTcs.Task;
@@ -35,19 +35,19 @@ public class SignalBotReceiverConnectionTests : ReceiverIntegrationTestBase
         // Arrange
         var disconnectTcs = new TaskCompletionSource<bool>();
 
-        MockHandler.HandleErrorAsync(
+        _mockHandler.HandleErrorAsync(
                 Arg.Any<ISignalBotClient>(),
                 Arg.Is<Error>(e => e.Source == FailureSource.DisconnectionHappened),
                 Arg.Any<CancellationToken>())
             .Returns(Task.CompletedTask)
             .AndDoes(_ => disconnectTcs.SetResult(true));
 
-        await TestServer.StartAsync(TestContext.Current.CancellationToken);
-        var receiver = new SignalBotReceiver(MockClient);
-        await receiver.StartReceivingAsync(MockHandler, cancellationToken: TestContext.Current.CancellationToken);
+        await _testServer.StartAsync(TestContext.Current.CancellationToken);
+        var receiver = new SignalBotReceiver(_mockClient);
+        await receiver.StartReceivingAsync(_mockHandler, cancellationToken: TestContext.Current.CancellationToken);
 
         // Act
-        await TestServer.DisconnectAsync();
+        await _testServer.DisconnectAsync();
 
         // Assert
         var completed = await disconnectTcs.Task.WaitAsync(
@@ -64,20 +64,20 @@ public class SignalBotReceiverConnectionTests : ReceiverIntegrationTestBase
         // Arrange
         var connectedTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var disconnectedTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        TestServer.OnClientConnected += () =>
+        _testServer.OnClientConnected += () =>
         {
             connectedTcs.TrySetResult();
             return Task.CompletedTask;
         };
-        TestServer.OnClientDisconnected += () =>
+        _testServer.OnClientDisconnected += () =>
         {
             disconnectedTcs.TrySetResult();
             return Task.CompletedTask;
         };
 
-        await TestServer.StartAsync(TestContext.Current.CancellationToken);
-        var receiver = new SignalBotReceiver(MockClient);
-        await receiver.StartReceivingAsync(MockHandler, cancellationToken: TestContext.Current.CancellationToken);
+        await _testServer.StartAsync(TestContext.Current.CancellationToken);
+        var receiver = new SignalBotReceiver(_mockClient);
+        await receiver.StartReceivingAsync(_mockHandler, cancellationToken: TestContext.Current.CancellationToken);
         await connectedTcs.Task.WaitAsync(TimeSpan.FromSeconds(3), TestContext.Current.CancellationToken);
 
         // Act

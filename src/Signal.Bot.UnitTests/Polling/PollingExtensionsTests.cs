@@ -32,7 +32,7 @@ public class PollingExtensionsTests : BotTestBase
 
         await ctsCanceled.CancelAsync();
 
-        var disposable = await Client.ReceiveAsync(new DummyHandler(), cancellationToken: cts.Token);
+        var disposable = await _client.ReceiveAsync(new DummyHandler(), cancellationToken: cts.Token);
 
         Assert.IsType<SignalBotReceiver>(disposable);
         await disposable.DisposeAsync();
@@ -48,7 +48,7 @@ public class PollingExtensionsTests : BotTestBase
         await ctsCanceled.CancelAsync();
         var handler = new DummyHandler();
 
-        Client.StartReceiving(handler, cancellationToken: cts.Token);
+        _client.StartReceiving(handler, cancellationToken: cts.Token);
 
         var error = await handler.ErrorReceived.WaitAsync(
             TimeSpan.FromSeconds(3),

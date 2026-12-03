@@ -12,7 +12,7 @@ public class ConfigurationTests : IntegrationTestBase
     {
         // Arrange
         const string json = "{\"logging\": {\"Level\": \"info\"}}";
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath("/v1/configuration")
                 .UsingGet())
@@ -21,7 +21,7 @@ public class ConfigurationTests : IntegrationTestBase
                 .WithBody(json));
 
         // Act
-        var result = await Client.GetConfigurationAsync(cancellationToken: TestContext.Current.CancellationToken);
+        var result = await _client.GetConfigurationAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         Assert.NotNull(result);
@@ -33,7 +33,7 @@ public class ConfigurationTests : IntegrationTestBase
     {
         // Arrange
         const string json = "{\"version\": \"1.0.0\"}";
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath("/v1/about")
                 .UsingGet())
@@ -42,7 +42,7 @@ public class ConfigurationTests : IntegrationTestBase
                 .WithBody(json));
 
         // Act
-        var result = await Client.GetAboutAsync(cancellationToken: TestContext.Current.CancellationToken);
+        var result = await _client.GetAboutAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         Assert.NotNull(result);
@@ -53,7 +53,7 @@ public class ConfigurationTests : IntegrationTestBase
     public async Task SetConfiguration_ShouldSucceed()
     {
         // Arrange
-        MockServer
+        _mockServer
             .Given(Request.Create()
                 .WithPath("/v1/configuration")
                 .UsingPost())
@@ -61,9 +61,9 @@ public class ConfigurationTests : IntegrationTestBase
                 .WithStatusCode(HttpStatusCode.OK));
 
         // Act
-        await Client.SetConfigurationAsync("debug", cancellationToken: TestContext.Current.CancellationToken);
+        await _client.SetConfigurationAsync("debug", cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Single(MockServer.LogEntries);
+        Assert.Single(_mockServer.LogEntries);
     }
 }

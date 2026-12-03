@@ -10,10 +10,10 @@ public class TypingIndicatorTests : BotTestBase
     {
         SetupResponse();
 
-        await Client.SetTypingIndicatorAsync(recipient: "+1234567890",
+        await _client.SetTypingIndicatorAsync(recipient: "+1234567890",
             cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 
     [Fact(Timeout = 5000)]
@@ -21,10 +21,10 @@ public class TypingIndicatorTests : BotTestBase
     {
         SetupResponse();
 
-        await Client.SetTypingIndicatorAsync(groupId: "group-id",
+        await _client.SetTypingIndicatorAsync(groupId: "group-id",
             cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 
     [Fact(Timeout = 5000)]
@@ -32,9 +32,9 @@ public class TypingIndicatorTests : BotTestBase
     {
         SetupResponse();
 
-        await Client.SetTypingIndicatorAsync(recipient: "+1234567890", isTyping: false,
+        await _client.SetTypingIndicatorAsync(recipient: "+1234567890", isTyping: false,
             cancellationToken: TestContext.Current.CancellationToken);
 
-        await HttpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
+        await _httpClientMock.Received(1).SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>());
     }
 }
