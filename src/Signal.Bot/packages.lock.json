@@ -37,11 +37,10 @@
       },
       "WebSocket.Rx": {
         "type": "Direct",
-        "requested": "[0.1.11, )",
-        "resolved": "0.1.11",
-        "contentHash": "6PMnROjMQCG9qll6FQofmCzfiZy+tk/r+dj8WgiGp4ZeOObpoADmkxEAFSqyDhoaFJ1nsLszyHsC3X4hqMPpJQ==",
+        "requested": "[0.1.12, )",
+        "resolved": "0.1.12",
+        "contentHash": "+zEFQ4etKkNjLy9WqXhTdi8NzYvLe3AOsbllAaViUA/wplOtWiIczYjvBHO589R+7FJeYgWVd+1Xwp0VXag1Ig==",
         "dependencies": {
-          "Microsoft.DotNet.ILCompiler": "10.0.15",
           "Microsoft.IO.RecyclableMemoryStream": "[4.0.1, 5.0.0)",
           "Microsoft.NET.ILLink.Tasks": "10.0.15",
           "R3": "[1.3.1, 2.0.0)"
