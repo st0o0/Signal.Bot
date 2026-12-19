@@ -50,11 +50,12 @@ docs/                            # VitePress documentation site
 
 ## Build & test
 
-All commands run from repo root:
+Build from the repo root, test from `src/` (`global.json` with the Microsoft.Testing.Platform runner lives there;
+from the root `dotnet test --solution` fails with MSB1001):
 
 ```powershell
 dotnet build src/Signal.slnx
-dotnet test --solution src/Signal.slnx
+cd src && dotnet test --solution Signal.slnx
 ```
 
 Solution file: `src/Signal.slnx`. Base project structure rules (.slnx, CPM,
@@ -84,56 +85,15 @@ global.json): see Anvil project structure conventions.
 - **No real API calls in tests.** Unit tests mock HttpClient via NSubstitute.
   Integration tests use WireMock.Net. Never call the real Signal API.
 
-## Request/Response pattern
+## Area guides
 
-Every API call is a `record` inheriting `RequestBase` (no response body) or
-`RequestBase<TResponse>` (typed response). The base record takes the API
-endpoint path and HTTP method (defaults to POST):
+Area-specific rules live in `.claude/rules/`. Claude Code loads a file automatically when it reads or
+edits a matching path; every other agent reads the matching file before working in that area.
 
-```csharp
-// GET request with typed response
-public record GetAccountsRequest() : RequestBase<List<string>>("v1/accounts", HttpMethod.Get);
-
-// POST request with typed response
-public record SendMessageRequest() : RequestBase<Acknowledged>("v2/send")
-{
-    [JsonPropertyName("message")]
-    public string? Message { get; set; }
-
-    [JsonPropertyName("recipients")]
-    public string[]? Recipients { get; set; }
-}
-```
-
-### Request pipeline
-
-- **Response type is honest.** An endpoint that answers without a body (204, or 200/201 with an empty
-  body) derives from `RequestBase` and is sent with the `Task`-returning `SendRequestAsync(IRequest, ...)`.
-  An endpoint with a body derives from `RequestBase<TResponse>`; an empty body or a JSON `null` for it is a
-  `RequestException` (never `default`/`null`). Do not use placeholder response types (`object`, `string`).
-  Check the upstream handler in `api.go` for the real status and body, the swagger file is not always right.
-- **Every request property is exactly one of three things**: a body property (`[JsonPropertyName]`), a route value
-  (primary constructor parameter with `[property: JsonIgnore]`, part of `MethodName`) or a query parameter
-  (`[JsonIgnore]` plus the internal `[QueryParameter("name")]` marker). `RequestShapeTests` enforces this.
-  `[JsonIgnore]` and `required` cannot be combined (System.Text.Json throws), so query properties are not `required`.
-- **Query parameters** are written by overriding `AddQueryParameters(IQueryParameterRegistry)` in the request: add
-  every parameter that is set and omit `null`. `QueryParameterRegistry` escapes names and values
-  (`+` becomes `%2B`), writes booleans as `true`/`false` (the server rejects `True`) and uses the invariant culture.
-  `SendAsync`/`SendRequestAsync` append the registry a caller passes after the request's own parameters.
-- **Body rule.** `ToHttpContent()` returns `null` (no body, no `Content-Type`) for GET and for requests without
-  body properties; DELETE requests send a body only where upstream defines one (group admins/members, pin-message,
-  polls, reactions, typing indicator, remote delete, local data).
-
-### Adding a new API endpoint
-
-1. Create the request record in `Requests/` (inherit `RequestBase` or
-   `RequestBase<TResponse>`)
-2. Create response type in `Types/` if needed
-3. Add `[JsonSerializable(typeof(...))]` to `JsonBotSerializerContext` for
-   request, response, and any collection types
-4. Add extension method on `ISignalBotClient` in `Signal.Bot` namespace
-5. Add unit test (inherit `BotTestBase`)
-6. Add integration test (inherit `IntegrationTestBase`)
+| Working on | Read |
+|------------|------|
+| Request records, response types, serializer context, endpoint extension methods | `requests.md` (request/response pattern, request pipeline, adding an endpoint) |
+| Unit or integration tests | `testing.md` |
 
 ## Namespaces
 
@@ -154,31 +114,6 @@ Base rules: see Anvil C# Conventions. Additional Signal.Bot rules:
 - XML doc comments on all public APIs (`GenerateDocumentationFile=true`).
 - `[JsonPropertyName("snake_case")]` on all serialized properties.
 - `ConfigureAwait(false)` on all async calls in the library.
-
-## Test conventions
-
-Base assertion and test philosophy rules: see Anvil Testing conventions.
-Signal.Bot-specific patterns:
-
-### Unit tests
-
-- Inherit `BotTestBase` for client tests.
-- Use `SetupJsonResponse(json)` or `SetupResponse(statusCode)` for mock setup.
-- Async tests: `[Fact(Timeout = 5000)]` with `TestContext.Current.CancellationToken`.
-- Sync tests: plain `[Fact]` (no Timeout - xUnit1069 warns when Timeout is set
-  without observing `CancellationToken`).
-- Assert with `HttpClientMock.Received(1).SendAsync(Arg.Is<HttpRequestMessage>(req => ...))`
-  — specify the exact method/route/body expected, not just that a call
-  happened.
-
-### Integration tests
-
-- Inherit `IntegrationTestBase` for HTTP tests (WireMock).
-- Inherit `ReceiverIntegrationTestBase` for WebSocket/receiver tests.
-- Implement `IAsyncDisposable`.
-- Use `MockServer` for request/response setup.
-- Async facts with appropriate timeout: `[Fact(Timeout = 15000)]` or higher.
-- Constants: `BotNumber = "+491701234567"`, `RecipientNumber = "+491709876543"`.
 
 ## Commits & CI
 
