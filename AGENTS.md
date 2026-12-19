@@ -119,7 +119,7 @@ Base rules: see Anvil C# Conventions. Additional Signal.Bot rules:
 
 - Conventional commits enforced by commitlint: `feat:`, `fix:`, `chore:`,
   `refactor:`, `ci:`, `docs:`.
-- CI runs on PRs: `dotnet-ci.yml` (build + test) and `commitlint.yml`.
+- CI runs on PRs through `ci.yml`, which calls the shared `dotnet-ci.yml` (build + test) and `commitlint.yml` workflows from `st0o0/github-workflows`.
 - Releases via release-please -> NuGet publish.
 - Security: Trivy FS scan on dependency changes + weekly schedule.
 
